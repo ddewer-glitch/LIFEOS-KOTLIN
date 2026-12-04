@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity() {
         window.statusBarColor = Color.parseColor("#080A0F")
         window.navigationBarColor = Color.parseColor("#080A0F")
 
+        PomodoroService.syncFromPrefs(this)
         requestRuntimePermissions()
 
         webView = WebView(this).apply {
@@ -60,7 +61,12 @@ class MainActivity : AppCompatActivity() {
             settings.mediaPlaybackRequiresUserGesture = false
             settings.cacheMode = WebSettings.LOAD_DEFAULT
 
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    syncTimerToWeb()
+                }
+            }
             webChromeClient = object : WebChromeClient() {
                 override fun onPermissionRequest(request: PermissionRequest?) {
                     request?.grant(request.resources)
@@ -80,6 +86,14 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun syncTimerToWeb() {
+        PomodoroService.syncFromPrefs(this)
+        webView.evaluateJavascript(
+            "window.onNativeTimerTick && window.onNativeTimerTick(${PomodoroService.remainingSec}, ${PomodoroService.totalSec}, ${PomodoroService.isRunning}, false);",
+            null
+        )
+    }
+
     override fun onResume() {
         super.onResume()
         val filter = IntentFilter(PomodoroService.ACTION_BROADCAST_TICK)
@@ -88,11 +102,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             registerReceiver(tickReceiver, filter)
         }
-        // Синхронизация при возврате из шторки
-        webView.evaluateJavascript(
-            "window.onNativeTimerTick && window.onNativeTimerTick(${PomodoroService.remainingSec}, ${PomodoroService.totalSec}, ${PomodoroService.isRunning}, false);",
-            null
-        )
+        syncTimerToWeb()
     }
 
     override fun onPause() {
@@ -139,6 +149,11 @@ class MainActivity : AppCompatActivity() {
                 action = PomodoroService.ACTION_STOP
             }
             startService(intent)
+        }
+
+        @JavascriptInterface
+        fun requestPermissions() {
+            runOnUiThread { requestRuntimePermissions() }
         }
     }
 }
