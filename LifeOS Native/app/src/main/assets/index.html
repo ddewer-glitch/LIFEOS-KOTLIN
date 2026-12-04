@@ -1,0 +1,37 @@
+﻿/* Native Android Foreground Service Sync */
+window.onNativeTimerTick = function(sec, tot, running, finished) {
+  Timer.remainingSec = sec;
+  Timer.startedDurationMin = Math.round(tot / 60);
+  Timer.running = running;
+  if (finished) {
+    completeFocusSession(Timer.startedDurationMin);
+    return;
+  }
+  updateTimerUI();
+  const badge = $('#shadeStatusBadge');
+  if (badge) {
+    badge.textContent = running ? '🔔 В шторке: активно' : '🔔 Шторка: готова';
+    badge.className = running
+      ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue/20 text-blue'
+      : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
+  }
+};
+
+const _origToggleTimer = toggleTimer;
+toggleTimer = function() {
+  _origToggleTimer();
+  if (window.AndroidNative) {
+    const sk = currentSkillObj();
+    if (Timer.running) {
+      window.AndroidNative.startPomodoro(Timer.remainingSec, Timer.startedDurationMin * 60, `${sk.name} • ${sk.subtitle}`);
+    } else {
+      window.AndroidNative.pausePomodoro();
+    }
+  }
+};
+
+const _origResetTimer = resetTimer;
+resetTimer = function() {
+  _origResetTimer();
+  if (window.AndroidNative) window.AndroidNative.stopPomodoro();
+};
