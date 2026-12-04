@@ -1,4 +1,4 @@
-﻿package com.lifeos.app
+package com.lifeos.app
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -18,6 +18,7 @@ class PomodoroService : Service() {
     companion object {
         const val CHANNEL_ID = "lifeos_pomodoro_channel"
         const val NOTIF_ID = 1001
+        const val PREFS_NAME = "lifeos_pomodoro_prefs"
 
         const val ACTION_START = "com.lifeos.app.ACTION_START"
         const val ACTION_PAUSE = "com.lifeos.app.ACTION_PAUSE"
@@ -35,6 +36,32 @@ class PomodoroService : Service() {
         var remainingSec = 25 * 60
         var totalSec = 25 * 60
         var currentSkill = "НМТ • Подготовка"
+
+        fun syncFromPrefs(context: Context) {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val running = prefs.getBoolean("running", false)
+            val endTime = prefs.getLong("endTime", 0L)
+            val tot = prefs.getInt("totalSec", 25 * 60)
+            val savedRem = prefs.getInt("remainingSec", 25 * 60)
+            val skill = prefs.getString("skill", "НМТ • Подготовка") ?: "НМТ • Подготовка"
+
+            totalSec = tot
+            currentSkill = skill
+            if (running && endTime > 0L) {
+                val left = ((endTime - System.currentTimeMillis()) / 1000L).toInt()
+                if (left > 0) {
+                    isRunning = true
+                    remainingSec = left
+                } else {
+                    isRunning = false
+                    remainingSec = tot
+                    prefs.edit().putBoolean("running", false).putInt("remainingSec", tot).apply()
+                }
+            } else {
+                isRunning = false
+                remainingSec = savedRem
+            }
+        }
     }
 
     private var timer: CountDownTimer? = null
@@ -42,6 +69,7 @@ class PomodoroService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        syncFromPrefs(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -52,19 +80,31 @@ class PomodoroService : Service() {
                 val skill = intent.getStringExtra(EXTRA_SKILL) ?: "Фокус-сессия"
                 startTimer(secs, tot, skill)
             }
-            ACTION_PAUSE -> {
-                pauseTimer()
-            }
+            ACTION_PAUSE -> pauseTimer()
             ACTION_RESUME -> {
-                if (remainingSec > 0) {
+                syncFromPrefs(this)
+                if (remainingSec > 0) startTimer(remainingSec, totalSec, currentSkill)
+            }
+            ACTION_STOP -> stopTimerService()
+            null -> {
+                // Восстановление если система перезапустила сервис
+                syncFromPrefs(this)
+                if (isRunning && remainingSec > 0) {
                     startTimer(remainingSec, totalSec, currentSkill)
                 }
             }
-            ACTION_STOP -> {
-                stopTimerService()
-            }
         }
-        return START_NOT_STICKY
+        return START_STICKY
+    }
+
+    private fun savePrefs(running: Boolean, rem: Int, tot: Int, skill: String, endTime: Long) {
+        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putBoolean("running", running)
+            .putInt("remainingSec", rem)
+            .putInt("totalSec", tot)
+            .putString("skill", skill)
+            .putLong("endTime", endTime)
+            .apply()
     }
 
     private fun startTimer(seconds: Int, total: Int, skill: String) {
@@ -73,6 +113,9 @@ class PomodoroService : Service() {
         totalSec = total
         currentSkill = skill
         isRunning = true
+
+        val endTime = System.currentTimeMillis() + seconds * 1000L
+        savePrefs(true, remainingSec, totalSec, currentSkill, endTime)
 
         val notif = buildNotification(remainingSec, true)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -93,6 +136,7 @@ class PomodoroService : Service() {
             override fun onFinish() {
                 remainingSec = 0
                 isRunning = false
+                savePrefs(false, totalSec, totalSec, currentSkill, 0L)
                 broadcastState(finished = true)
                 showCompletedNotification()
                 stopForeground(STOP_FOREGROUND_DETACH)
@@ -104,6 +148,7 @@ class PomodoroService : Service() {
     private fun pauseTimer() {
         timer?.cancel()
         isRunning = false
+        savePrefs(false, remainingSec, totalSec, currentSkill, 0L)
         updateNotification(remainingSec, false)
         broadcastState(finished = false)
     }
@@ -112,6 +157,7 @@ class PomodoroService : Service() {
         timer?.cancel()
         isRunning = false
         remainingSec = totalSec
+        savePrefs(false, totalSec, totalSec, currentSkill, 0L)
         broadcastState(finished = false)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -134,7 +180,7 @@ class PomodoroService : Service() {
         val statusText = if (running) "Идёт фокус-сессия" else "На паузе"
 
         val openIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val openPending = PendingIntent.getActivity(
             this, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -161,7 +207,7 @@ class PomodoroService : Service() {
             .setOngoing(running)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(openPending)
             .addAction(
                 if (running) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
@@ -199,10 +245,12 @@ class PomodoroService : Service() {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 "Таймер фокуса LifeOS",
-                NotificationManager.IMPORTANCE_LOW
+                NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description = "Отображает активный таймер Помодоро в шторке"
                 setShowBadge(false)
+                setSound(null, null)
+                enableVibration(false)
             }
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(channel)
