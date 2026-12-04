@@ -33,79 +33,80 @@
     -webkit-user-select: text;
     user-select: text;
   }
-  html, body {
+  html {
+    margin: 0;
+    padding: 0;
+    background: #080A0F;
+    color: #F4F6FA;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  body {
     margin: 0;
     padding: 0;
     min-height: 100vh;
     width: 100%;
     background: #080A0F;
-    color: #F4F6FA;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    -webkit-overflow-scrolling: touch;
   }
   .tabnum { font-variant-numeric: tabular-nums; }
 
-  /* Ambient Background Orbs (strictly non-interactive) */
-  .ambient-orb-1 {
+  /* GPU-Accelerated Ambient Glow (zero filter:blur lag) */
+  .ambient-bg {
     position: fixed;
-    top: -130px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 400px;
-    height: 400px;
-    border-radius: 50%;
-    filter: blur(95px);
-    opacity: 0.28;
+    inset: 0;
     pointer-events: none;
     z-index: 0;
-    background: #3B82F6;
-    transition: background 0.6s ease, opacity 0.6s ease, transform 0.6s ease;
+    background:
+      radial-gradient(circle at 50% -10%, rgba(59, 130, 246, 0.24) 0%, rgba(59, 130, 246, 0) 58%),
+      radial-gradient(circle at 95% 88%, rgba(139, 92, 246, 0.14) 0%, rgba(139, 92, 246, 0) 48%);
+    transform: translateZ(0);
+    will-change: opacity;
+    transition: opacity 0.35s ease;
   }
-  .ambient-orb-2 {
-    position: fixed;
-    bottom: 80px;
-    right: -120px;
-    width: 280px;
-    height: 280px;
-    border-radius: 50%;
-    filter: blur(90px);
-    opacity: 0.14;
-    pointer-events: none;
-    z-index: 0;
-    background: #8B5CF6;
-    transition: background 0.6s ease;
+  body[data-tab="viewCapital"] .ambient-bg {
+    background:
+      radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0) 58%),
+      radial-gradient(circle at 95% 88%, rgba(6, 182, 212, 0.14) 0%, rgba(6, 182, 212, 0) 48%);
   }
-  body[data-tab="viewCapital"] .ambient-orb-1 { background: #10B981; }
-  body[data-tab="viewCapital"] .ambient-orb-2 { background: #06B6D4; }
-  body[data-tab="viewIdeas"] .ambient-orb-1 { background: #8B5CF6; }
-  body[data-tab="viewIdeas"] .ambient-orb-2 { background: #EC4899; }
-  body.in-flow .ambient-orb-1 {
-    opacity: 0.48;
-    transform: translateX(-50%) scale(1.12);
+  body[data-tab="viewIdeas"] .ambient-bg {
+    background:
+      radial-gradient(circle at 50% -10%, rgba(139, 92, 246, 0.24) 0%, rgba(139, 92, 246, 0) 58%),
+      radial-gradient(circle at 95% 88%, rgba(236, 72, 153, 0.14) 0%, rgba(236, 72, 153, 0) 48%);
   }
 
-  /* Glass Surfaces */
+  /* Smooth Tab Switch Transition */
+  .tab-view {
+    animation: tabFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateZ(0);
+  }
+  @keyframes tabFadeIn {
+    from { opacity: 0; transform: translate3d(0, 6px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  /* Lightweight Hardware-Accelerated Glass Surfaces */
   .card-glass {
-    background: linear-gradient(160deg, rgba(26, 32, 44, 0.88) 0%, rgba(17, 21, 30, 0.92) 100%);
+    background: linear-gradient(160deg, rgba(26, 32, 44, 0.92) 0%, rgba(17, 21, 30, 0.96) 100%);
     border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     border-radius: 22px;
   }
   .card-timer {
-    background: linear-gradient(155deg, rgba(32, 41, 58, 0.96) 0%, rgba(14, 18, 26, 0.98) 100%);
+    background: linear-gradient(155deg, rgba(32, 41, 58, 0.97) 0%, rgba(14, 18, 26, 0.99) 100%);
     border: 1px solid rgba(255, 255, 255, 0.13);
-    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     border-radius: 28px;
     position: relative;
     overflow: hidden;
   }
   body.in-flow .card-timer {
-    border-color: rgba(59, 130, 246, 0.5);
-    box-shadow: 0 20px 46px rgba(59, 130, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    border-color: rgba(59, 130, 246, 0.55);
   }
 
   .btn-press {
-    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease;
+    transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.14s ease;
   }
   .btn-press:active {
     transform: scale(0.95);
@@ -122,15 +123,16 @@
     position: fixed;
     left: 14px;
     right: 14px;
-    bottom: 112px;
+    bottom: 96px;
     z-index: 35;
     max-width: 448px;
     margin: 0 auto;
-    background: rgba(19, 24, 34, 0.97);
+    background: #131822;
     border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
     border-radius: 24px;
     padding: 7px 10px;
+    transform: translateZ(0);
   }
 
   /* Floating Bottom Navigation Bar */
@@ -138,17 +140,18 @@
     position: fixed;
     left: 14px;
     right: 14px;
-    bottom: 44px;
+    bottom: 28px;
     z-index: 35;
     max-width: 448px;
     margin: 0 auto;
-    background: rgba(16, 20, 29, 0.97);
+    background: #10141D;
     border: 1px solid rgba(255, 255, 255, 0.13);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
     border-radius: 22px;
     padding: 4px;
     display: flex;
     align-items: center;
+    transform: translateZ(0);
   }
   .nav-btn {
     flex: 1;
@@ -165,7 +168,11 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    transition: all 0.2s ease;
+    touch-action: manipulation;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  }
+  .nav-btn:active {
+    transform: scale(0.95);
   }
   .nav-btn[aria-selected="true"] {
     background: rgba(255, 255, 255, 0.12);
@@ -196,11 +203,11 @@
     padding: 18px 18px 26px;
     max-height: 86vh;
     overflow-y: auto;
-    animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes slideUp {
-    from { transform: translateY(28px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+    from { transform: translate3d(0, 24px, 0); opacity: 0; }
+    to   { transform: translate3d(0, 0, 0); opacity: 1; }
   }
 
   .inp {
@@ -225,7 +232,6 @@
   .mic-active {
     background: #EF4444 !important;
     color: #FFFFFF !important;
-    box-shadow: 0 0 16px rgba(239, 68, 68, 0.6);
   }
 
   .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -234,8 +240,7 @@
 </head>
 <body data-tab="viewFocus">
 
-<div class="ambient-orb-1"></div>
-<div class="ambient-orb-2"></div>
+<div class="ambient-bg"></div>
 
 <!-- Top Toast Banner -->
 <div id="toast" class="hidden fixed top-4 left-4 right-4 z-[70] max-w-md mx-auto bg-[#1B2230] border border-white/15 rounded-full px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
@@ -248,8 +253,7 @@
   <!-- =====================================================================
        TAB 1: ФОКУС & ПОТОК
        ===================================================================== -->
-  <section id="viewFocus" class="tab-view px-4 pt-7 pb-60">
-    <!-- Top Header -->
+  <section id="viewFocus" class="tab-view px-4 pt-7 pb-52">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-blue">
@@ -268,7 +272,6 @@
       </div>
     </div>
 
-    <!-- Date & Big Clock -->
     <div class="mt-5">
       <div id="focusDate" class="text-xs font-semibold text-white/55">Пт, 4 Декабря</div>
       <div id="focusClock" class="text-[50px] leading-none font-extrabold tracking-tight tabnum mt-1">11:55</div>
@@ -285,7 +288,7 @@
     <!-- Pomodoro Timer Card -->
     <div class="card-timer p-5 mt-4">
       <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mb-4">
-        <div id="timerLinearProgress" class="h-full bg-blue transition-all duration-500" style="width: 100%"></div>
+        <div id="timerLinearProgress" class="h-full bg-blue transition-all duration-300" style="width: 100%"></div>
       </div>
 
       <div class="flex items-center justify-between gap-2">
@@ -363,7 +366,7 @@
   <!-- =====================================================================
        TAB 2: КАПИТАЛ & УЧЁТ
        ===================================================================== -->
-  <section id="viewCapital" class="tab-view hidden px-4 pt-7 pb-60">
+  <section id="viewCapital" class="tab-view hidden px-4 pt-7 pb-52">
     <div class="flex items-center justify-between">
       <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-emerald">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -391,10 +394,8 @@
       </div>
     </div>
 
-    <!-- Interactive Area Sparkline -->
     <div class="mt-3 h-24 w-full relative privacy-blur" id="sparklineBox"></div>
 
-    <!-- Wallets Grid -->
     <div class="grid grid-cols-[1fr_1fr_1fr_48px] gap-2 mt-3">
       <button type="button" id="tileUahBtn" class="btn-press card-glass rounded-2xl p-3 text-left">
         <div class="text-sm font-extrabold text-emerald">₴</div>
@@ -417,7 +418,6 @@
       <button type="button" id="openAddTxModal" class="btn-press card-glass rounded-2xl grid place-items-center text-white text-2xl font-light" aria-label="Новая операция">+</button>
     </div>
 
-    <!-- Goal Card -->
     <div id="editGoalCardBtn" class="btn-press card-glass p-4 mt-4 cursor-pointer">
       <div class="flex items-center justify-between">
         <span id="goalNameDisplay" class="text-[13px] font-extrabold truncate">Цель: 100 000 ₴</span>
@@ -432,7 +432,6 @@
       </div>
     </div>
 
-    <!-- Operations List -->
     <div class="mt-5">
       <div class="flex items-center justify-between mb-2.5">
         <h2 class="text-[15px] font-extrabold">Последние операции</h2>
@@ -446,7 +445,7 @@
   <!-- =====================================================================
        TAB 3: ИДЕИ & ИНСАЙТЫ
        ===================================================================== -->
-  <section id="viewIdeas" class="tab-view hidden px-4 pt-7 pb-60">
+  <section id="viewIdeas" class="tab-view hidden px-4 pt-7 pb-52">
     <div class="flex items-center justify-between">
       <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-violet">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
@@ -457,7 +456,6 @@
     <h1 class="text-[30px] leading-tight font-extrabold tracking-tight mt-4">Парковка идей</h1>
     <p class="text-xs font-medium text-white/55 mt-1">Фиксируй мысли. Одним нажатием превращай в задачи.</p>
 
-    <!-- Quick Idea Input -->
     <div class="card-glass rounded-2xl px-3.5 py-2.5 mt-4 flex items-center gap-2.5">
       <button type="button" id="quickIdeaAddBtn" class="btn-press text-violet text-xl font-extrabold shrink-0">+</button>
       <input id="quickIdeaInput" class="bg-transparent text-white text-sm font-semibold flex-1 min-w-0 outline-none placeholder:text-white/40" placeholder="Закинуть идею..." autocomplete="off">
@@ -466,10 +464,8 @@
       </button>
     </div>
 
-    <!-- Filter Chips -->
     <div class="flex items-center gap-2 mt-3.5 overflow-x-auto no-scrollbar pb-1" id="ideaTagChips"></div>
 
-    <!-- Ideas List -->
     <div class="mt-4">
       <div class="flex items-center justify-between mb-2.5">
         <h2 class="text-[15px] font-extrabold">Мои идеи</h2>
@@ -482,9 +478,7 @@
 </main>
 
 
-<!-- =========================================================================
-     FLOATING OMNI-BAR
-     ========================================================================= -->
+<!-- FLOATING OMNI-BAR -->
 <div id="omniBox" class="omni-bar">
   <div id="omniDrawer" class="hidden pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
     <button type="button" data-omni-preset="expense" class="px-2.5 py-1 rounded-full bg-red/20 text-red text-[11px] font-extrabold shrink-0">− Расход</button>
@@ -504,9 +498,7 @@
 </div>
 
 
-<!-- =========================================================================
-     FLOATING BOTTOM NAVIGATION BAR
-     ========================================================================= -->
+<!-- FLOATING BOTTOM NAVIGATION BAR -->
 <nav id="bottomNav" class="bottom-nav">
   <button type="button" class="nav-btn" data-target="viewFocus" aria-selected="true">
     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -523,9 +515,7 @@
 </nav>
 
 
-<!-- =========================================================================
-     MODALS
-     ========================================================================= -->
+<!-- MODALS -->
 <div id="uahWalletsModal" class="modal-wrap">
   <div class="modal-sheet">
     <div class="flex items-center justify-between mb-3">
@@ -690,9 +680,9 @@
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-extrabold">Шторка уведомлений (Помодоро)</span>
-        <button type="button" id="testNotifShadeBtn" class="text-[11px] font-extrabold text-blue">Проверить</button>
+        <button type="button" id="testNotifShadeBtn" class="text-[11px] font-extrabold text-blue">Разрешить</button>
       </div>
-      <p class="text-[11px] text-white/55 leading-relaxed">При старте таймера включается нативный сервис Android, чтобы обратный отсчёт и кнопки управления отображались в шторке.</p>
+      <p class="text-[11px] text-white/55 leading-relaxed">Нативный сервис Android держит таймер в шторке уведомлений и работает в фоне даже при выходе из приложения.</p>
     </div>
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="flex items-center justify-between mb-2">
@@ -810,186 +800,27 @@ $$('.modal-wrap').forEach(m => {
   });
 });
 
-/* =========================================================================
-   ANDROID NOTIFICATION SHADE WIDGET (MediaSession + Silent WAV + Chime)
-   ========================================================================= */
-const ShadeWidget = (function() {
-  let audioEl = null;
-  let audioUrl = null;
-  let artworkUrl = null;
-
-  function buildSilentWavUrl() {
-    const sampleRate = 8000;
-    const numSamples = sampleRate;
-    const buffer = new ArrayBuffer(44 + numSamples);
-    const view = new DataView(buffer);
-    const writeStr = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
-    writeStr(0, 'RIFF');
-    view.setUint32(4, 36 + numSamples, true);
-    writeStr(8, 'WAVE');
-    writeStr(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate, true);
-    view.setUint16(32, 1, true);
-    view.setUint16(34, 8, true);
-    writeStr(36, 'data');
-    view.setUint32(40, numSamples, true);
-    for (let i = 0; i < numSamples; i++) view.setUint8(44 + i, 128);
-    return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
-  }
-
-  function buildArtworkUrl() {
-    try {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 256, 256);
-      g.addColorStop(0, '#1E293B');
-      g.addColorStop(1, '#090D16');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#3B82F6';
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.arc(128, 128, 86, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 42px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('LifeOS', 128, 130);
-      return c.toDataURL('image/png');
-    } catch (e) {
-      return '';
-    }
-  }
-
-  function ensureAudio() {
-    if (!audioEl) {
-      audioUrl = buildSilentWavUrl();
-      artworkUrl = buildArtworkUrl();
-      audioEl = document.createElement('audio');
-      audioEl.src = audioUrl;
-      audioEl.loop = true;
-      audioEl.preload = 'auto';
-      audioEl.setAttribute('playsinline', '');
-      audioEl.style.display = 'none';
-      document.body.appendChild(audioEl);
-    }
-  }
-
-  function requestNotifPerm() {
-    try {
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission();
-      }
-    } catch (e) {}
-  }
-
-  function sync(running, remainingSec, totalSec, skillObj) {
-    const badge = $('#shadeStatusBadge');
-    if (!('mediaSession' in navigator)) {
-      if (badge) badge.textContent = '🔔 Локальный таймер';
-      return;
-    }
-    ensureAudio();
-    requestNotifPerm();
-
-    const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0');
-    const ss = String(remainingSec % 60).padStart(2, '0');
-    const stateLabel = running ? 'Идёт фокус' : 'Пауза';
-
-    try {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: `⏱ ${mm}:${ss} · ${skillObj.name}`,
-        artist: `${stateLabel} • ${skillObj.subtitle}`,
-        album: 'LifeOS Помодоро',
-        artwork: artworkUrl ? [{ src: artworkUrl, sizes: '256x256', type: 'image/png' }] : []
+function playCompletionChime() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      const ctx = new AC();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.14 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.14);
+        osc.stop(ctx.currentTime + i * 0.14 + 0.6);
       });
-      navigator.mediaSession.playbackState = running ? 'playing' : 'paused';
-      if (navigator.mediaSession.setPositionState && totalSec > 0) {
-        const elapsed = Math.min(totalSec, Math.max(0, totalSec - remainingSec));
-        navigator.mediaSession.setPositionState({
-          duration: totalSec,
-          playbackRate: running ? 1 : 0,
-          position: elapsed
-        });
-      }
-    } catch (e) {}
-
-    if (running) {
-      audioEl.play().then(() => {
-        if (badge) {
-          badge.textContent = '🔔 В шторке: активно';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue/20 text-blue';
-        }
-      }).catch(() => {
-        if (badge) badge.textContent = '🔔 Шторка: ожидает тап';
-      });
-    } else {
-      try { audioEl.pause(); } catch (e) {}
-      if (badge) {
-        badge.textContent = '🔔 Шторка: пауза';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
-      }
     }
-  }
-
-  function stop() {
-    try { if (audioEl) audioEl.pause(); } catch (e) {}
-    try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none'; } catch (e) {}
-    const badge = $('#shadeStatusBadge');
-    if (badge) {
-      badge.textContent = '🔔 Шторка: готова';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
-    }
-  }
-
-  function bindHandlers(onPlay, onPause, onStop) {
-    if (!('mediaSession' in navigator)) return;
-    try {
-      navigator.mediaSession.setActionHandler('play', onPlay);
-      navigator.mediaSession.setActionHandler('pause', onPause);
-      navigator.mediaSession.setActionHandler('stop', onStop);
-    } catch (e) {}
-  }
-
-  function notifyFinished(mins, xp, skillName) {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        const ctx = new AC();
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.14 + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.55);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.14);
-          osc.stop(ctx.currentTime + i * 0.14 + 0.6);
-        });
-      }
-    } catch (e) {}
-
-    try {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('LifeOS • Сессия завершена!', {
-          body: `Засчитано ${mins} мин (${skillName}) · +${xp} XP`,
-          icon: artworkUrl || undefined
-        });
-      }
-    } catch (e) {}
-  }
-
-  return { sync, stop, bindHandlers, notifyFinished, requestNotifPerm };
-})();
+  } catch (e) {}
+}
 
 /* =========================================================================
    STATE & STORAGE
@@ -1053,21 +884,6 @@ async function fetchLiveRates(manual = false) {
         renderCapital();
         if (manual) showToast('Курс НБУ обновлён');
         return;
-      }
-    }
-  } catch (e) {}
-  try {
-    const res2 = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/uah.json');
-    if (res2.ok) {
-      const d = await res2.json();
-      if (d && d.uah && d.uah.usd && d.uah.eur) {
-        S.rates.USD = round2(1 / d.uah.usd);
-        S.rates.EUR = round2(1 / d.uah.eur);
-        S.rates.updatedAt = Date.now();
-        S.rates.source = 'FX Live';
-        saveState();
-        renderCapital();
-        if (manual) showToast('Курс обновлён');
       }
     }
   } catch (e) {}
@@ -1243,7 +1059,7 @@ function deleteIdea(id) {
 }
 
 /* =========================================================================
-   POMODORO TIMER + SHADE SYNC
+   POMODORO TIMER + NATIVE ANDROID FOREGROUND SERVICE SYNC
    ========================================================================= */
 const Timer = {
   durationMin: 25,
@@ -1318,9 +1134,23 @@ function startTimerInterval() {
       completeFocusSession(Timer.startedDurationMin);
     } else {
       updateTimerUI();
-      ShadeWidget.sync(true, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
     }
   }, 1000);
+}
+
+function updateShadeBadge(running, paused = false) {
+  const badge = $('#shadeStatusBadge');
+  if (!badge) return;
+  if (running) {
+    badge.textContent = '🔔 В шторке: активно';
+    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue/20 text-blue';
+  } else if (paused) {
+    badge.textContent = '🔔 Шторка: пауза';
+    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
+  } else {
+    badge.textContent = '🔔 Шторка: готова';
+    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
+  }
 }
 
 function toggleTimer() {
@@ -1330,13 +1160,18 @@ function toggleTimer() {
     clearInterval(Timer.intervalId);
     Timer.running = false;
     Timer.endTime = null;
-    ShadeWidget.sync(false, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
+    updateShadeBadge(false, true);
+    if (window.AndroidNative) window.AndroidNative.pausePomodoro();
   } else {
     if (Timer.remainingSec <= 0) Timer.remainingSec = Timer.durationMin * 60;
     if (Timer.remainingSec === Timer.durationMin * 60) Timer.startedDurationMin = Timer.durationMin;
     Timer.running = true;
     Timer.endTime = Date.now() + Timer.remainingSec * 1000;
-    ShadeWidget.sync(true, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
+    updateShadeBadge(true, false);
+    if (window.AndroidNative) {
+      const sk = currentSkillObj();
+      window.AndroidNative.startPomodoro(Timer.remainingSec, Timer.startedDurationMin * 60, `${sk.name} • ${sk.subtitle}`);
+    }
     startTimerInterval();
   }
   saveTimerState(); updateTimerUI();
@@ -1349,7 +1184,8 @@ function resetTimer() {
   Timer.endTime = null;
   Timer.remainingSec = Timer.durationMin * 60;
   Timer.startedDurationMin = Timer.durationMin;
-  ShadeWidget.stop();
+  updateShadeBadge(false, false);
+  if (window.AndroidNative) window.AndroidNative.stopPomodoro();
   saveTimerState(); updateTimerUI();
 }
 
@@ -1370,8 +1206,9 @@ function completeFocusSession(minsEarned) {
   Timer.remainingSec = Timer.durationMin * 60;
   Timer.startedDurationMin = Timer.durationMin;
   haptic([100, 60, 120]);
-  ShadeWidget.stop();
-  ShadeWidget.notifyFinished(minsEarned, xp, sk.name);
+  updateShadeBadge(false, false);
+  playCompletionChime();
+  if (window.AndroidNative) window.AndroidNative.stopPomodoro();
   saveState(); saveTimerState(); renderFocus();
   showToast(`Засчитано ${minsEarned} мин · +${xp} XP`);
 }
@@ -1410,19 +1247,26 @@ function updateTimerUI() {
   $('#timerDot').style.background = sk.color;
 }
 
-ShadeWidget.bindHandlers(
-  () => { if (!Timer.running) toggleTimer(); },
-  () => { if (Timer.running) toggleTimer(); },
-  () => { resetTimer(); }
-);
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && Timer.running && Timer.endTime) {
-    const left = Math.round((Timer.endTime - Date.now()) / 1000);
-    if (left <= 0) completeFocusSession(Timer.startedDurationMin);
-    else { Timer.remainingSec = left; updateTimerUI(); }
+window.onNativeTimerTick = function(sec, tot, running, finished) {
+  if (finished) {
+    completeFocusSession(Math.max(1, Math.round(tot / 60)));
+    return;
   }
-});
+  Timer.remainingSec = sec;
+  Timer.startedDurationMin = Math.max(1, Math.round(tot / 60));
+  Timer.running = running;
+  if (running) {
+    Timer.endTime = Date.now() + sec * 1000;
+    startTimerInterval();
+    updateShadeBadge(true, false);
+  } else {
+    clearInterval(Timer.intervalId);
+    Timer.endTime = null;
+    updateShadeBadge(false, sec < tot && sec > 0);
+  }
+  saveTimerState();
+  updateTimerUI();
+};
 
 /* =========================================================================
    XP, STREAK & RENDERERS
@@ -1693,7 +1537,10 @@ $('#cycleFocusSkillBtn').addEventListener('click', () => {
   Timer.skillIdx = (Timer.skillIdx + 1) % SKILLS.length;
   saveTimerState();
   updateTimerUI();
-  if (Timer.running) ShadeWidget.sync(true, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
+  if (Timer.running && window.AndroidNative) {
+    const sk = currentSkillObj();
+    window.AndroidNative.startPomodoro(Timer.remainingSec, Timer.startedDurationMin * 60, `${sk.name} • ${sk.subtitle}`);
+  }
 });
 
 /* Task Modal */
@@ -1947,9 +1794,10 @@ $('#openSettingsBtn').addEventListener('click', () => {
   openModal('settingsModal');
 });
 $('#testNotifShadeBtn').addEventListener('click', () => {
-  ShadeWidget.requestNotifPerm();
-  ShadeWidget.sync(Timer.running, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
-  showToast('Сигнал отправлен в шторку');
+  if (window.AndroidNative && window.AndroidNative.requestPermissions) {
+    window.AndroidNative.requestPermissions();
+    showToast('Запрос разрешения отправлен');
+  }
 });
 $('#forceFetchRatesBtn').addEventListener('click', () => fetchLiveRates(true));
 $('#setEurRate').addEventListener('input', e => { const n = parseNum(e.target.value); if (n > 0) { S.rates.EUR = n; saveState(); renderCapital(); } });
@@ -2023,44 +1871,6 @@ function startVoice() {
 }
 $('#omniMicBtn').addEventListener('click', startVoice);
 $('#ideaInlineMicBtn').addEventListener('click', startVoice);
-
-/* Native Android Foreground Service Sync */
-window.onNativeTimerTick = function(sec, tot, running, finished) {
-  Timer.remainingSec = sec;
-  Timer.startedDurationMin = Math.round(tot / 60);
-  Timer.running = running;
-  if (finished) {
-    completeFocusSession(Timer.startedDurationMin);
-    return;
-  }
-  updateTimerUI();
-  const badge = $('#shadeStatusBadge');
-  if (badge) {
-    badge.textContent = running ? '🔔 В шторке: активно' : '🔔 Шторка: готова';
-    badge.className = running
-      ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue/20 text-blue'
-      : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
-  }
-};
-
-const _origToggleTimer = toggleTimer;
-toggleTimer = function() {
-  _origToggleTimer();
-  if (window.AndroidNative) {
-    const sk = currentSkillObj();
-    if (Timer.running) {
-      window.AndroidNative.startPomodoro(Timer.remainingSec, Timer.startedDurationMin * 60, `${sk.name} • ${sk.subtitle}`);
-    } else {
-      window.AndroidNative.pausePomodoro();
-    }
-  }
-};
-
-const _origResetTimer = resetTimer;
-resetTimer = function() {
-  _origResetTimer();
-  if (window.AndroidNative) window.AndroidNative.stopPomodoro();
-};
 
 /* Bootstrap */
 loadTimerState();
