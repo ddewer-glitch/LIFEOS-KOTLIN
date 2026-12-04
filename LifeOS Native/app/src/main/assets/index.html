@@ -1,4 +1,5 @@
-﻿/* Native Android Foreground Service Sync */
+<script>
+/* Native Android Foreground Service Sync */
 window.onNativeTimerTick = function(sec, tot, running, finished) {
   Timer.remainingSec = sec;
   Timer.startedDurationMin = Math.round(tot / 60);
@@ -35,3 +36,4 @@ resetTimer = function() {
   _origResetTimer();
   if (window.AndroidNative) window.AndroidNative.stopPomodoro();
 };
+</script>
