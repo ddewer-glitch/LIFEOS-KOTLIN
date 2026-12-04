@@ -21,7 +21,7 @@ jobs:
 
       - name: Build with Gradle
         working-directory: "LifeOS Native"
-        run: gradle assembleDebug
+        run: gradle assembleDebug -Pandroid.useAndroidX=true -Pandroid.enableJetifier=true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
