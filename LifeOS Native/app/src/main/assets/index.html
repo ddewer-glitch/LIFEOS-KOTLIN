@@ -1,4 +1,2029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080A0F">
+<title>LifeOS</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          emerald: '#10B981',
+          blue: '#3B82F6',
+          violet: '#8B5CF6',
+          amber: '#F59E0B',
+          red: '#EF4444',
+          cyan: '#06B6D4'
+        }
+      }
+    }
+  };
+</script>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    width: 100%;
+    background: #080A0F;
+    color: #F4F6FA;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+    overflow-x: hidden;
+  }
+  .tabnum { font-variant-numeric: tabular-nums; }
+
+  /* Ambient Background Orbs (strictly non-interactive) */
+  .ambient-orb-1 {
+    position: fixed;
+    top: -130px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    filter: blur(95px);
+    opacity: 0.28;
+    pointer-events: none;
+    z-index: 0;
+    background: #3B82F6;
+    transition: background 0.6s ease, opacity 0.6s ease, transform 0.6s ease;
+  }
+  .ambient-orb-2 {
+    position: fixed;
+    bottom: 80px;
+    right: -120px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.14;
+    pointer-events: none;
+    z-index: 0;
+    background: #8B5CF6;
+    transition: background 0.6s ease;
+  }
+  body[data-tab="viewCapital"] .ambient-orb-1 { background: #10B981; }
+  body[data-tab="viewCapital"] .ambient-orb-2 { background: #06B6D4; }
+  body[data-tab="viewIdeas"] .ambient-orb-1 { background: #8B5CF6; }
+  body[data-tab="viewIdeas"] .ambient-orb-2 { background: #EC4899; }
+  body.in-flow .ambient-orb-1 {
+    opacity: 0.48;
+    transform: translateX(-50%) scale(1.12);
+  }
+
+  /* Glass Surfaces */
+  .card-glass {
+    background: linear-gradient(160deg, rgba(26, 32, 44, 0.88) 0%, rgba(17, 21, 30, 0.92) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    border-radius: 22px;
+  }
+  .card-timer {
+    background: linear-gradient(155deg, rgba(32, 41, 58, 0.96) 0%, rgba(14, 18, 26, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 20px 42px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    border-radius: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  body.in-flow .card-timer {
+    border-color: rgba(59, 130, 246, 0.5);
+    box-shadow: 0 20px 46px rgba(59, 130, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .btn-press {
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease;
+  }
+  .btn-press:active {
+    transform: scale(0.95);
+  }
+
+  /* Privacy Blur */
+  body.privacy-active .privacy-blur {
+    filter: blur(8px);
+    opacity: 0.6;
+  }
+
+  /* Floating Omni-Bar */
+  .omni-bar {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: 112px;
+    z-index: 35;
+    max-width: 448px;
+    margin: 0 auto;
+    background: rgba(19, 24, 34, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 7px 10px;
+  }
+
+  /* Floating Bottom Navigation Bar */
+  .bottom-nav {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: 44px;
+    z-index: 35;
+    max-width: 448px;
+    margin: 0 auto;
+    background: rgba(16, 20, 29, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-radius: 22px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 7px 0;
+    border-radius: 17px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #7D8796;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .nav-btn[aria-selected="true"] {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+  }
+
+  /* Modals */
+  .modal-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(4, 6, 10, 0.84);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-wrap.open {
+    display: flex;
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: 448px;
+    background: #131822;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    border-radius: 28px;
+    padding: 18px 18px 26px;
+    max-height: 86vh;
+    overflow-y: auto;
+    animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(28px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .inp {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+  }
+  .inp:focus { border-color: #3B82F6; background: rgba(255, 255, 255, 0.09); }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+  .pulse-live { animation: pulseDot 1.6s infinite ease-in-out; }
+
+  .mic-active {
+    background: #EF4444 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.6);
+  }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body data-tab="viewFocus">
+
+<div class="ambient-orb-1"></div>
+<div class="ambient-orb-2"></div>
+
+<!-- Top Toast Banner -->
+<div id="toast" class="hidden fixed top-4 left-4 right-4 z-[70] max-w-md mx-auto bg-[#1B2230] border border-white/15 rounded-full px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3">
+  <span id="toastText" class="text-xs font-bold text-white truncate"></span>
+  <button type="button" id="toastUndoBtn" class="hidden text-xs font-extrabold text-emerald underline shrink-0">Отменить</button>
+</div>
+
+<main class="mx-auto max-w-md w-full min-h-screen relative z-10">
+
+  <!-- =====================================================================
+       TAB 1: ФОКУС & ПОТОК
+       ===================================================================== -->
+  <section id="viewFocus" class="tab-view px-4 pt-7 pb-60">
+    <!-- Top Header -->
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-blue">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-[17px] tracking-tight block leading-none">LifeOS</span>
+          <span id="streakBadge" class="text-[10px] font-bold text-amber">🔥 1 дн. серия</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="openStatsBtn" class="btn-press px-3.5 py-2 rounded-full card-glass text-xs font-bold text-white/90">Сводка</button>
+        <button type="button" id="openSettingsBtn" class="btn-press w-9 h-9 rounded-full card-glass grid place-items-center text-white/90" aria-label="Настройки">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Date & Big Clock -->
+    <div class="mt-5">
+      <div id="focusDate" class="text-xs font-semibold text-white/55">Пт, 4 Декабря</div>
+      <div id="focusClock" class="text-[50px] leading-none font-extrabold tracking-tight tabnum mt-1">11:55</div>
+      <div class="flex items-center justify-between mt-2.5">
+        <div class="flex items-center gap-2">
+          <span id="flowStatusDot" class="w-2 h-2 rounded-full bg-blue"></span>
+          <span id="flowStatusLabel" class="text-xs font-semibold text-white/80">Поток · Сегодня</span>
+          <span id="focusTodayMinutes" class="text-xs font-bold text-blue tabnum">· 0 мин</span>
+        </div>
+        <span id="shadeStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60">🔔 Шторка: готова</span>
+      </div>
+    </div>
+
+    <!-- Pomodoro Timer Card -->
+    <div class="card-timer p-5 mt-4">
+      <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mb-4">
+        <div id="timerLinearProgress" class="h-full bg-blue transition-all duration-500" style="width: 100%"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="timerDot" class="w-2.5 h-2.5 rounded-full bg-blue shrink-0"></span>
+          <span class="text-xs font-bold text-white/90 truncate">Фокус-сессия</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0 bg-black/35 p-1 rounded-xl border border-white/[0.06]">
+          <button type="button" data-dur="15" class="dur-btn px-2 py-0.5 rounded-lg text-[11px] font-bold text-white/50">15м</button>
+          <button type="button" data-dur="25" class="dur-btn px-2 py-0.5 rounded-lg text-[11px] font-bold bg-white/15 text-white">25м</button>
+          <button type="button" data-dur="45" class="dur-btn px-2 py-0.5 rounded-lg text-[11px] font-bold text-white/50">45м</button>
+          <button type="button" data-dur="60" class="dur-btn px-2 py-0.5 rounded-lg text-[11px] font-bold text-white/50">60м</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mt-4">
+        <div class="min-w-0 flex-1">
+          <div id="timerDisplay" class="text-[48px] leading-none font-extrabold tracking-tight tabnum">25:00</div>
+          <button type="button" id="cycleFocusSkillBtn" class="btn-press inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/10">
+            <span id="focusSkillDot" class="w-2 h-2 rounded-full bg-blue"></span>
+            <span id="focusSkillLabel" class="text-xs font-bold text-white/95 truncate">НМТ • Подготовка</span>
+            <span class="text-white/50 text-xs font-bold">›</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="timerResetBtn" class="hidden btn-press w-10 h-10 rounded-full bg-white/10 text-white/85 grid place-items-center" aria-label="Сброс">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button type="button" id="timerFinishEarlyBtn" class="hidden btn-press px-3 h-10 rounded-full bg-emerald/20 border border-emerald/40 text-emerald text-xs font-extrabold">
+            ✓ Зачёт
+          </button>
+          <button type="button" id="timerToggleBtn" class="btn-press w-14 h-14 rounded-full bg-white text-[#080A0F] grid place-items-center shadow-xl" aria-label="Старт">
+            <svg id="timerPlayIcon" class="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <svg id="timerPauseIcon" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks Today -->
+    <div class="mt-6">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2">
+          <h2 class="text-[15px] font-extrabold">Задачи на сегодня</h2>
+          <button type="button" id="openAddTaskModal" class="btn-press w-6 h-6 rounded-full bg-white/12 text-white grid place-items-center text-sm font-bold">+</button>
+        </div>
+        <span id="tasksCounter" class="text-xs font-bold text-white/55 tabnum">0 / 3</span>
+      </div>
+      <div id="tasksList" class="space-y-2"></div>
+    </div>
+
+    <!-- Level & XP Card -->
+    <div class="card-glass p-4 mt-5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div class="w-11 h-11 rounded-2xl bg-blue/15 border border-blue/35 text-blue grid place-items-center font-extrabold text-base tabnum shrink-0" id="lvlBadgeNum">1</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span id="lvlTitle" class="text-sm font-extrabold">LVL 1</span>
+              <span id="rankTitle" class="text-[11px] font-semibold text-white/50">· Новичок</span>
+            </div>
+            <span id="xpProgressText" class="text-[11px] font-bold text-white/60 tabnum">0 / 500 XP</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
+            <div id="xpBar" class="h-full bg-gradient-to-r from-blue to-cyan rounded-full transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+      </div>
+      <div id="xpTodayGain" class="text-xs font-extrabold text-emerald tabnum shrink-0">+0 XP</div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       TAB 2: КАПИТАЛ & УЧЁТ
+       ===================================================================== -->
+  <section id="viewCapital" class="tab-view hidden px-4 pt-7 pb-60">
+    <div class="flex items-center justify-between">
+      <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-emerald">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="refreshRatesBtn" class="btn-press px-3 py-1.5 rounded-full card-glass text-[11px] font-bold text-white/90 flex items-center gap-1.5">
+          <span id="rateStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald"></span>
+          <span id="ratesBadge" class="tabnum">€ 49.35 · $ 45.02</span>
+        </button>
+        <button type="button" id="openFinanceStatsBtn" class="btn-press w-9 h-9 rounded-full card-glass grid place-items-center text-white/90" aria-label="Аналитика">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </button>
+        <button type="button" id="toggleHideBalance" class="btn-press w-9 h-9 rounded-full card-glass grid place-items-center text-white/90" aria-label="Скрыть">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-5">
+      <div class="text-xs font-semibold text-white/55">Чистый капитал</div>
+      <div id="totalCapitalDisplay" class="privacy-blur text-[44px] leading-none font-extrabold tracking-tight tabnum mt-1.5">29 947 ₴</div>
+      <div class="flex items-center gap-2 mt-2">
+        <span id="capitalTrendBadge" class="privacy-blur text-xs font-bold text-emerald tabnum">↑ +0.0% за неделю</span>
+        <span id="ratesUpdatedTime" class="text-[11px] font-medium text-white/45">· НБУ</span>
+      </div>
+    </div>
+
+    <!-- Interactive Area Sparkline -->
+    <div class="mt-3 h-24 w-full relative privacy-blur" id="sparklineBox"></div>
+
+    <!-- Wallets Grid -->
+    <div class="grid grid-cols-[1fr_1fr_1fr_48px] gap-2 mt-3">
+      <button type="button" id="tileUahBtn" class="btn-press card-glass rounded-2xl p-3 text-left">
+        <div class="text-sm font-extrabold text-emerald">₴</div>
+        <div id="tileUahVal" class="privacy-blur text-[15px] font-extrabold tabnum mt-1.5 truncate">25 054</div>
+        <div class="text-[10px] font-bold text-white/45">UAH</div>
+      </button>
+
+      <button type="button" data-edit-wallet="eur" class="btn-press card-glass rounded-2xl p-3 text-left">
+        <div class="text-sm font-extrabold text-blue">€</div>
+        <div id="tileEurVal" class="privacy-blur text-[15px] font-extrabold tabnum mt-1.5 truncate">100</div>
+        <div class="text-[10px] font-bold text-white/45">EUR</div>
+      </button>
+
+      <button type="button" data-edit-wallet="usd" class="btn-press card-glass rounded-2xl p-3 text-left">
+        <div class="text-sm font-extrabold text-amber">$</div>
+        <div id="tileUsdVal" class="privacy-blur text-[15px] font-extrabold tabnum mt-1.5 truncate">21</div>
+        <div class="text-[10px] font-bold text-white/45">USD</div>
+      </button>
+
+      <button type="button" id="openAddTxModal" class="btn-press card-glass rounded-2xl grid place-items-center text-white text-2xl font-light" aria-label="Новая операция">+</button>
+    </div>
+
+    <!-- Goal Card -->
+    <div id="editGoalCardBtn" class="btn-press card-glass p-4 mt-4 cursor-pointer">
+      <div class="flex items-center justify-between">
+        <span id="goalNameDisplay" class="text-[13px] font-extrabold truncate">Цель: 100 000 ₴</span>
+        <span id="goalPctDisplay" class="text-[13px] font-extrabold text-emerald tabnum ml-2">29.9%</span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
+        <div id="goalLinearBar" class="h-full bg-gradient-to-r from-emerald to-cyan rounded-full transition-all duration-300" style="width: 30%"></div>
+      </div>
+      <div class="flex items-center justify-between mt-1.5">
+        <span id="goalNumbersDisplay" class="privacy-blur text-[11px] font-semibold text-white/55 tabnum">29 947 / 100 000 ₴</span>
+        <span id="goalForecastText" class="text-[10px] font-bold text-emerald">Изменить ›</span>
+      </div>
+    </div>
+
+    <!-- Operations List -->
+    <div class="mt-5">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-[15px] font-extrabold">Последние операции</h2>
+        <button type="button" id="toggleAllTxBtn" class="text-xs font-bold text-white/60">Все →</button>
+      </div>
+      <div id="txList" class="space-y-2"></div>
+    </div>
+  </section>
+
+
+  <!-- =====================================================================
+       TAB 3: ИДЕИ & ИНСАЙТЫ
+       ===================================================================== -->
+  <section id="viewIdeas" class="tab-view hidden px-4 pt-7 pb-60">
+    <div class="flex items-center justify-between">
+      <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-violet">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+      </div>
+      <button type="button" id="openCatModalBtn" class="btn-press px-3.5 py-2 rounded-full card-glass text-xs font-bold text-white/90">Категории ⚙</button>
+    </div>
+
+    <h1 class="text-[30px] leading-tight font-extrabold tracking-tight mt-4">Парковка идей</h1>
+    <p class="text-xs font-medium text-white/55 mt-1">Фиксируй мысли. Одним нажатием превращай в задачи.</p>
+
+    <!-- Quick Idea Input -->
+    <div class="card-glass rounded-2xl px-3.5 py-2.5 mt-4 flex items-center gap-2.5">
+      <button type="button" id="quickIdeaAddBtn" class="btn-press text-violet text-xl font-extrabold shrink-0">+</button>
+      <input id="quickIdeaInput" class="bg-transparent text-white text-sm font-semibold flex-1 min-w-0 outline-none placeholder:text-white/40" placeholder="Закинуть идею..." autocomplete="off">
+      <button type="button" id="ideaInlineMicBtn" class="btn-press w-8 h-8 rounded-xl bg-white/[0.08] text-white grid place-items-center shrink-0" aria-label="Голос">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20"/><path d="M8 6v12"/><path d="M16 6v12"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>
+      </button>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="flex items-center gap-2 mt-3.5 overflow-x-auto no-scrollbar pb-1" id="ideaTagChips"></div>
+
+    <!-- Ideas List -->
+    <div class="mt-4">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-[15px] font-extrabold">Мои идеи</h2>
+        <span id="ideasCountRight" class="text-xs font-bold text-white/60 tabnum">1</span>
+      </div>
+      <div id="ideasList" class="space-y-2"></div>
+    </div>
+  </section>
+
+</main>
+
+
+<!-- =========================================================================
+     FLOATING OMNI-BAR
+     ========================================================================= -->
+<div id="omniBox" class="omni-bar">
+  <div id="omniDrawer" class="hidden pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+    <button type="button" data-omni-preset="expense" class="px-2.5 py-1 rounded-full bg-red/20 text-red text-[11px] font-extrabold shrink-0">− Расход</button>
+    <button type="button" data-omni-preset="income" class="px-2.5 py-1 rounded-full bg-emerald/20 text-emerald text-[11px] font-extrabold shrink-0">+ Доход</button>
+    <button type="button" data-omni-preset="task" class="px-2.5 py-1 rounded-full bg-blue/20 text-blue text-[11px] font-extrabold shrink-0">+ Задача</button>
+    <button type="button" data-omni-preset="idea" class="px-2.5 py-1 rounded-full bg-violet/20 text-violet text-[11px] font-extrabold shrink-0">+ Идея</button>
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="button" id="omniMicBtn" class="btn-press w-9 h-9 rounded-full bg-white/10 text-white grid place-items-center shrink-0" aria-label="Голос">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20"/><path d="M8 6v12"/><path d="M16 6v12"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>
+    </button>
+    <input id="omniInput" class="bg-transparent text-white text-[13px] font-semibold flex-1 min-w-0 outline-none placeholder:text-white/45" placeholder="Говори или пиши (напр. -120 кофе)..." autocomplete="off">
+    <button type="button" id="omniSendBtn" class="btn-press w-9 h-9 rounded-full bg-white text-[#080A0F] grid place-items-center shrink-0" aria-label="Отправить">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+</div>
+
+
+<!-- =========================================================================
+     FLOATING BOTTOM NAVIGATION BAR
+     ========================================================================= -->
+<nav id="bottomNav" class="bottom-nav">
+  <button type="button" class="nav-btn" data-target="viewFocus" aria-selected="true">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    <span>Фокус</span>
+  </button>
+  <button type="button" class="nav-btn" data-target="viewCapital" aria-selected="false">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Капитал</span>
+  </button>
+  <button type="button" class="nav-btn" data-target="viewIdeas" aria-selected="false">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+    <span>Идеи</span>
+  </button>
+</nav>
+
+
+<!-- =========================================================================
+     MODALS
+     ========================================================================= -->
+<div id="uahWalletsModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base font-extrabold">Счета в гривне (UAH)</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <div class="space-y-2">
+      <button type="button" data-edit-wallet="cash" class="btn-press w-full p-3.5 rounded-2xl bg-white/[0.06] flex items-center justify-between">
+        <span class="text-sm font-bold">💵 Наличные</span>
+        <span id="modalCashVal" class="text-base font-extrabold text-emerald tabnum">0 ₴</span>
+      </button>
+      <button type="button" data-edit-wallet="card" class="btn-press w-full p-3.5 rounded-2xl bg-white/[0.06] flex items-center justify-between">
+        <span class="text-sm font-bold">💳 Карта</span>
+        <span id="modalCardVal" class="text-base font-extrabold text-emerald tabnum">0 ₴</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="txModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h3 id="txModalTitle" class="text-base font-extrabold">Новая операция</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/40 mb-3">
+      <button type="button" data-txtype="expense" class="tx-type-btn py-2 rounded-lg text-xs font-extrabold bg-red/20 text-red">− Расход</button>
+      <button type="button" data-txtype="income" class="tx-type-btn py-2 rounded-lg text-xs font-extrabold text-white/50">+ Доход</button>
+    </div>
+    <div class="grid grid-cols-4 gap-1.5 mb-3" id="modalWalletChips"></div>
+    <div class="flex flex-wrap gap-1.5 mb-3" id="modalCatChips"></div>
+    <div class="space-y-2.5">
+      <div class="relative">
+        <input id="txAmountInp" class="inp text-xl font-extrabold tabnum pr-10" inputmode="decimal" placeholder="0">
+        <span id="txCurUnit" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 font-extrabold">₴</span>
+      </div>
+      <input id="txNoteInp" class="inp text-sm" placeholder="Комментарий (необязательно)">
+    </div>
+    <button type="button" id="saveTxBtn" class="btn-press w-full mt-4 py-3.5 rounded-2xl bg-emerald text-[#041F17] font-extrabold text-sm">Сохранить</button>
+    <button type="button" id="deleteTxBtn" class="hidden w-full mt-2 py-2 text-xs font-extrabold text-red">Удалить операцию</button>
+  </div>
+</div>
+
+<div id="walletModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-2">
+      <h3 id="wmTitle" class="text-base font-extrabold">Корректировка счёта</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <div class="relative mt-2">
+      <input id="wmAmountInp" class="inp text-xl font-extrabold tabnum pr-10" inputmode="decimal">
+      <span id="wmCurUnit" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 font-extrabold">₴</span>
+    </div>
+    <div class="grid grid-cols-2 gap-2 mt-4">
+      <button type="button" data-close-modal class="py-3 rounded-xl border border-white/10 text-xs font-bold text-white/60">Отмена</button>
+      <button type="button" id="saveWmBtn" class="btn-press py-3 rounded-xl bg-emerald text-[#041F17] text-xs font-extrabold">Обновить</button>
+    </div>
+  </div>
+</div>
+
+<div id="goalModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base font-extrabold">Финансовая цель</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <div class="space-y-2.5">
+      <input id="gmNameInp" class="inp text-sm" placeholder="Название цели (напр. 100 000 ₴)">
+      <div class="relative">
+        <input id="gmTargetInp" class="inp font-extrabold tabnum pr-10" inputmode="decimal" placeholder="100000">
+        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 font-extrabold">₴</span>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2 mt-4">
+      <button type="button" data-close-modal class="py-3 rounded-xl border border-white/10 text-xs font-bold text-white/60">Отмена</button>
+      <button type="button" id="saveGmBtn" class="btn-press py-3 rounded-xl bg-emerald text-[#041F17] text-xs font-extrabold">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="taskModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h3 id="tmModalTitle" class="text-base font-extrabold">Новая задача</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <textarea id="tmTitleInp" rows="2" class="inp text-sm mb-3 resize-none" placeholder="Что нужно сделать?"></textarea>
+    <div class="flex flex-wrap gap-1.5 mb-3" id="tmSkillChips"></div>
+    <div class="flex gap-1.5 mb-4" id="tmXpChips">
+      <button type="button" data-xp="25" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold">+25 XP</button>
+      <button type="button" data-xp="50" class="px-3 py-1.5 rounded-full bg-blue text-white text-xs font-bold">+50 XP</button>
+      <button type="button" data-xp="100" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold">+100 XP</button>
+    </div>
+    <button type="button" id="saveTmBtn" class="btn-press w-full py-3.5 rounded-2xl bg-blue text-white text-xs font-extrabold">Сохранить задачу</button>
+  </div>
+</div>
+
+<div id="catModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base font-extrabold">Категории идей</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <div class="space-y-2 p-3 rounded-2xl bg-white/[0.04] mb-3">
+      <input id="newCatNameInp" class="inp text-sm" maxlength="24" placeholder="Название категории...">
+      <div class="flex items-center justify-between pt-1">
+        <div class="flex gap-2" id="catColorPalette"></div>
+        <button type="button" id="createCatBtn" class="btn-press px-4 py-2 rounded-xl bg-violet text-white text-xs font-extrabold">Создать</button>
+      </div>
+    </div>
+    <div id="catManageList" class="space-y-2"></div>
+  </div>
+</div>
+
+<div id="editIdeaModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base font-extrabold">Редактировать идею</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <textarea id="editIdeaTextInp" rows="3" class="inp text-sm mb-3 resize-none"></textarea>
+    <div id="editIdeaCatChips" class="flex flex-wrap gap-1.5 mb-4"></div>
+    <button type="button" id="saveEditIdeaBtn" class="btn-press w-full py-3.5 rounded-2xl bg-violet text-white text-xs font-extrabold">Сохранить</button>
+  </div>
+</div>
+
+<div id="analyticsModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base font-extrabold">Сводка за 7 дней</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <div class="grid grid-cols-3 gap-2 text-center mb-4">
+      <div class="p-3 rounded-2xl bg-white/[0.05]">
+        <div id="wrFocusHrs" class="text-base font-extrabold text-blue tabnum">0 ч</div>
+        <div class="text-[10px] font-semibold text-white/55 mt-0.5">Фокус</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-white/[0.05]">
+        <div id="wrTasksDone" class="text-base font-extrabold tabnum">0</div>
+        <div class="text-[10px] font-semibold text-white/55 mt-0.5">Задач</div>
+      </div>
+      <div class="p-3 rounded-2xl bg-white/[0.05]">
+        <div id="wrNetMoney" class="text-base font-extrabold text-emerald tabnum">0 ₴</div>
+        <div class="text-[10px] font-semibold text-white/55 mt-0.5">Сальдо</div>
+      </div>
+    </div>
+
+    <div class="text-xs font-extrabold text-white/70 mb-2">Фокус по направлениям</div>
+    <div id="skillBreakdownBox" class="space-y-2 mb-4"></div>
+
+    <div class="text-xs font-extrabold text-white/70 mb-2">Расходы по категориям</div>
+    <div id="catBreakdownBox" class="space-y-2"></div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base font-extrabold">Настройки</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold">Шторка уведомлений (Помодоро)</span>
+        <button type="button" id="testNotifShadeBtn" class="text-[11px] font-extrabold text-blue">Проверить</button>
+      </div>
+      <p class="text-[11px] text-white/55 leading-relaxed">При старте таймера включается нативный сервис Android, чтобы обратный отсчёт и кнопки управления отображались в шторке.</p>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold">Курсы валют (НБУ)</span>
+        <button type="button" id="forceFetchRatesBtn" class="text-[11px] font-extrabold text-emerald">Обновить</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10px] font-semibold text-white/55">1 EUR (₴)</label>
+          <input id="setEurRate" class="inp text-sm tabnum mt-1" inputmode="decimal">
+        </div>
+        <div>
+          <label class="text-[10px] font-semibold text-white/55">1 USD (₴)</label>
+          <input id="setUsdRate" class="inp text-sm tabnum mt-1" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
+      <div class="text-xs font-extrabold mb-2">Резервная копия JSON</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="exportJsonBtn" class="btn-press py-2.5 rounded-xl bg-white/10 text-xs font-extrabold">Экспорт</button>
+        <button type="button" id="importJsonBtn" class="btn-press py-2.5 rounded-xl bg-white/10 text-xs font-extrabold">Импорт</button>
+      </div>
+      <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden">
+    </div>
+    <button type="button" id="resetAllBtn" class="w-full py-2.5 text-xs font-extrabold text-red">Сбросить все данные</button>
+  </div>
+</div>
+
+
+<script>
+(function() {
+'use strict';
+
+const STORAGE_KEY = 'lifeos_v1_state';
+const ACTIVE_TAB_KEY = 'lifeos_active_tab';
+const TIMER_STATE_KEY = 'lifeos_timer_v2';
+
+const WALLETS = ['cash', 'card', 'eur', 'usd'];
+const WALLET_META = {
+  cash: { name: 'Наличные', cur: 'UAH', sym: '₴' },
+  card: { name: 'Карта',    cur: 'UAH', sym: '₴' },
+  eur:  { name: 'EUR',      cur: 'EUR', sym: '€' },
+  usd:  { name: 'USD',      cur: 'USD', sym: '$' }
+};
+
+const SKILLS = [
+  { id: 'nmt',     name: 'НМТ',     subtitle: 'Подготовка', color: '#3B82F6' },
+  { id: 'college', name: 'Колледж', subtitle: 'Учёба',      color: '#8B5CF6' },
+  { id: 'english', name: 'English', subtitle: 'Словарь',    color: '#06B6D4' },
+  { id: 'biz',     name: 'Бизнес',  subtitle: 'Проекты',    color: '#F59E0B' },
+  { id: 'sport',   name: 'Спорт',   subtitle: 'Тренировка', color: '#10B981' }
+];
+
+const EXPENSE_CATS = [
+  { id: 'food',      name: 'Еда',       icon: '☕', color: '#10B981' },
+  { id: 'transport', name: 'Транспорт', icon: '🚌', color: '#0EA5E9' },
+  { id: 'sport',     name: 'Спорт',     icon: '💪', color: '#EF4444' },
+  { id: 'fun',       name: 'Досуг',     icon: '🎬', color: '#EC4899' },
+  { id: 'tech',      name: 'Подписки',  icon: '⚡', color: '#8B5CF6' },
+  { id: 'home',      name: 'Быт',       icon: '🏠', color: '#F59E0B' },
+  { id: 'other',     name: 'Другое',    icon: '🧾', color: '#64748B' }
+];
+
+const INCOME_CATS = [
+  { id: 'biz_inc',   name: 'Доход',      icon: '💼', color: '#10B981' },
+  { id: 'gift',      name: 'Подарок',    icon: '🎁', color: '#3B82F6' },
+  { id: 'other_inc', name: 'Пополнение', icon: '⇄',  color: '#34D399' }
+];
+
+const DEFAULT_IDEA_CATEGORIES = [
+  { name: 'Бизнес',  color: '#3B82F6' },
+  { name: 'Учёба',   color: '#F59E0B' },
+  { name: 'Проекты', color: '#8B5CF6' },
+  { name: 'Покупки', color: '#10B981' }
+];
+
+const CAT_COLORS = ['#3B82F6', '#F59E0B', '#8B5CF6', '#10B981', '#EF4444', '#EC4899'];
+const RANKS = ['Новичок', 'Практик', 'Стратег', 'Мастер потока', 'Архитектор', 'Легенда'];
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const round2 = n => Math.round(n * 100) / 100;
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+function haptic(ms = 10) {
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+}
+
+function parseNum(v) {
+  const s = String(v ?? '').trim().replace(/[\s\u00a0]/g, '').replace(',', '.');
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : NaN;
+}
+
+function openModal(id) {
+  const el = $('#' + id);
+  if (el) { haptic(8); el.classList.add('open'); }
+}
+
+function closeModal(id) {
+  const el = $('#' + id);
+  if (el) el.classList.remove('open');
+}
+
+$$('.modal-wrap').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target === m) m.classList.remove('open');
+  });
+  m.querySelectorAll('[data-close-modal]').forEach(b => {
+    b.addEventListener('click', () => m.classList.remove('open'));
+  });
+});
+
+/* =========================================================================
+   ANDROID NOTIFICATION SHADE WIDGET (MediaSession + Silent WAV + Chime)
+   ========================================================================= */
+const ShadeWidget = (function() {
+  let audioEl = null;
+  let audioUrl = null;
+  let artworkUrl = null;
+
+  function buildSilentWavUrl() {
+    const sampleRate = 8000;
+    const numSamples = sampleRate;
+    const buffer = new ArrayBuffer(44 + numSamples);
+    const view = new DataView(buffer);
+    const writeStr = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + numSamples, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate, true);
+    view.setUint16(32, 1, true);
+    view.setUint16(34, 8, true);
+    writeStr(36, 'data');
+    view.setUint32(40, numSamples, true);
+    for (let i = 0; i < numSamples; i++) view.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+  }
+
+  function buildArtworkUrl() {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 256, 256);
+      g.addColorStop(0, '#1E293B');
+      g.addColorStop(1, '#090D16');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#3B82F6';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(128, 128, 86, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('LifeOS', 128, 130);
+      return c.toDataURL('image/png');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function ensureAudio() {
+    if (!audioEl) {
+      audioUrl = buildSilentWavUrl();
+      artworkUrl = buildArtworkUrl();
+      audioEl = document.createElement('audio');
+      audioEl.src = audioUrl;
+      audioEl.loop = true;
+      audioEl.preload = 'auto';
+      audioEl.setAttribute('playsinline', '');
+      audioEl.style.display = 'none';
+      document.body.appendChild(audioEl);
+    }
+  }
+
+  function requestNotifPerm() {
+    try {
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+    } catch (e) {}
+  }
+
+  function sync(running, remainingSec, totalSec, skillObj) {
+    const badge = $('#shadeStatusBadge');
+    if (!('mediaSession' in navigator)) {
+      if (badge) badge.textContent = '🔔 Локальный таймер';
+      return;
+    }
+    ensureAudio();
+    requestNotifPerm();
+
+    const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+    const ss = String(remainingSec % 60).padStart(2, '0');
+    const stateLabel = running ? 'Идёт фокус' : 'Пауза';
+
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: `⏱ ${mm}:${ss} · ${skillObj.name}`,
+        artist: `${stateLabel} • ${skillObj.subtitle}`,
+        album: 'LifeOS Помодоро',
+        artwork: artworkUrl ? [{ src: artworkUrl, sizes: '256x256', type: 'image/png' }] : []
+      });
+      navigator.mediaSession.playbackState = running ? 'playing' : 'paused';
+      if (navigator.mediaSession.setPositionState && totalSec > 0) {
+        const elapsed = Math.min(totalSec, Math.max(0, totalSec - remainingSec));
+        navigator.mediaSession.setPositionState({
+          duration: totalSec,
+          playbackRate: running ? 1 : 0,
+          position: elapsed
+        });
+      }
+    } catch (e) {}
+
+    if (running) {
+      audioEl.play().then(() => {
+        if (badge) {
+          badge.textContent = '🔔 В шторке: активно';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue/20 text-blue';
+        }
+      }).catch(() => {
+        if (badge) badge.textContent = '🔔 Шторка: ожидает тап';
+      });
+    } else {
+      try { audioEl.pause(); } catch (e) {}
+      if (badge) {
+        badge.textContent = '🔔 Шторка: пауза';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
+      }
+    }
+  }
+
+  function stop() {
+    try { if (audioEl) audioEl.pause(); } catch (e) {}
+    try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+    const badge = $('#shadeStatusBadge');
+    if (badge) {
+      badge.textContent = '🔔 Шторка: готова';
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
+    }
+  }
+
+  function bindHandlers(onPlay, onPause, onStop) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.setActionHandler('play', onPlay);
+      navigator.mediaSession.setActionHandler('pause', onPause);
+      navigator.mediaSession.setActionHandler('stop', onStop);
+    } catch (e) {}
+  }
+
+  function notifyFinished(mins, xp, skillName) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        const ctx = new AC();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.6);
+        });
+      }
+    } catch (e) {}
+
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('LifeOS • Сессия завершена!', {
+          body: `Засчитано ${mins} мин (${skillName}) · +${xp} XP`,
+          icon: artworkUrl || undefined
+        });
+      }
+    } catch (e) {}
+  }
+
+  return { sync, stop, bindHandlers, notifyFinished, requestNotifPerm };
+})();
+
+/* =========================================================================
+   STATE & STORAGE
+   ========================================================================= */
+function defaultState() {
+  return {
+    v: 2,
+    hiddenBalance: false,
+    rates: { EUR: 49.35, USD: 45.02, updatedAt: 0, source: 'НБУ' },
+    initial: { cash: 23339, card: 1715.29, eur: 100, usd: 21 },
+    goal: { name: '100 000 ₴', target: 100000 },
+    tx: [],
+    capitalHistory: [],
+    tasks: [
+      { id: uid(), title: 'Решить 30 задач по НМТ', skill: 'nmt', xp: 50, done: false, ts: Date.now() },
+      { id: uid(), title: 'Повторить 25 слов в Anki (English)', skill: 'english', xp: 25, done: false, ts: Date.now() },
+      { id: uid(), title: 'Турник + брусья (база)', skill: 'sport', xp: 50, done: false, ts: Date.now() }
+    ],
+    focusLogs: [],
+    ideaCategories: JSON.parse(JSON.stringify(DEFAULT_IDEA_CATEGORIES)),
+    ideas: [
+      { id: uid(), text: 'Автоматизировать расчёт юнит-экономики', tag: 'Бизнес', ts: Date.now() }
+    ]
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const merged = Object.assign(defaultState(), JSON.parse(raw));
+    if (!Array.isArray(merged.ideaCategories) || !merged.ideaCategories.length) {
+      merged.ideaCategories = JSON.parse(JSON.stringify(DEFAULT_IDEA_CATEGORIES));
+    }
+    return merged;
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+let S = loadState();
+
+function saveState() {
+  recordCapitalSnapshot();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+async function fetchLiveRates(manual = false) {
+  try {
+    const res = await fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json');
+    if (res.ok) {
+      const data = await res.json();
+      const eur = data.find(x => x.cc === 'EUR');
+      const usd = data.find(x => x.cc === 'USD');
+      if (eur && usd) {
+        S.rates.EUR = round2(eur.rate);
+        S.rates.USD = round2(usd.rate);
+        S.rates.updatedAt = Date.now();
+        S.rates.source = 'НБУ';
+        saveState();
+        renderCapital();
+        if (manual) showToast('Курс НБУ обновлён');
+        return;
+      }
+    }
+  } catch (e) {}
+  try {
+    const res2 = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/uah.json');
+    if (res2.ok) {
+      const d = await res2.json();
+      if (d && d.uah && d.uah.usd && d.uah.eur) {
+        S.rates.USD = round2(1 / d.uah.usd);
+        S.rates.EUR = round2(1 / d.uah.eur);
+        S.rates.updatedAt = Date.now();
+        S.rates.source = 'FX Live';
+        saveState();
+        renderCapital();
+        if (manual) showToast('Курс обновлён');
+      }
+    }
+  } catch (e) {}
+}
+
+function getBalances() {
+  const b = { ...S.initial };
+  for (const t of S.tx) {
+    b[t.wallet] = round2((b[t.wallet] || 0) + (t.type === 'income' ? t.amount : -t.amount));
+  }
+  return b;
+}
+
+function walletToUAH(wallet, amount) {
+  const cur = WALLET_META[wallet].cur;
+  return cur === 'UAH' ? amount : amount * (S.rates[cur] || 1);
+}
+
+function getTotalCapitalUAH() {
+  const b = getBalances();
+  return round2(WALLETS.reduce((acc, w) => acc + walletToUAH(w, b[w]), 0));
+}
+
+function recordCapitalSnapshot() {
+  const d = todayStr();
+  const tot = getTotalCapitalUAH();
+  const idx = S.capitalHistory.findIndex(x => x.date === d);
+  if (idx >= 0) S.capitalHistory[idx].totalUAH = tot;
+  else S.capitalHistory.push({ date: d, totalUAH: tot });
+  if (S.capitalHistory.length > 90) S.capitalHistory = S.capitalHistory.slice(-90);
+}
+
+function fmtMoney(val, sym = '₴', decimals = false) {
+  const n = Math.abs(val) < 0.005 ? 0 : val;
+  const formatted = new Intl.NumberFormat('ru-RU', {
+    minimumFractionDigits: decimals ? 2 : 0,
+    maximumFractionDigits: decimals ? 2 : 0
+  }).format(n);
+  return sym ? `${formatted} ${sym}` : formatted;
+}
+
+/* =========================================================================
+   SMART OMNI COMMAND ROUTER
+   ========================================================================= */
+const AMOUNT_RX = /(?:^|[\s+\-−])(\d+(?:[.,]\d{1,2})?)\s*(?:к|k|тис|тыс)?(?=$|[\s.,!?₴$€a-zа-яіїє])/i;
+const EXPENSE_WORDS = /\b(мінус|минус|витрат|расход|потрат|купив|купил|заплатив|заплатил|оплат|взял|кофе|кава|шаурм|еда|їжа|продукт|обед|завтрак|ужин|такси|таксі|метро|проезд|проїзд)\b/i;
+const INCOME_WORDS = /\b(плюс|дохід|доход|заробив|заработал|пришло|надійшло|пополн|поповн|зарплат|стипенд|продал|продав)\b/i;
+
+function detectSkillFromText(t) {
+  if (/нмт|матем|истор|істор|укр|тест/i.test(t)) return 'nmt';
+  if (/колледж|коледж|курс|экзам|экономик|статист/i.test(t)) return 'college';
+  if (/англ|english|anki|слов/i.test(t)) return 'english';
+  if (/бизнес|бізнес|клиент|товар|продаж/i.test(t)) return 'biz';
+  if (/турник|брус|трениров|зал|отжим/i.test(t)) return 'sport';
+  return 'nmt';
+}
+
+function detectCategoryFromText(t, type) {
+  if (type === 'income') {
+    if (/подар|подарун/i.test(t)) return 'gift';
+    if (/пополн|поповн/i.test(t)) return 'other_inc';
+    return 'biz_inc';
+  }
+  if (/кофе|кава|еда|їжа|шаурм|обед|завтрак|ужин|продукт|вода|банан|творог|тунец/i.test(t)) return 'food';
+  if (/такси|таксі|метро|маршрут|проезд|проїзд|bolt/i.test(t)) return 'transport';
+  if (/зал|трениров|протеин|омега|магн|спорт/i.test(t)) return 'sport';
+  if (/кино|кіно|игра|подписк|gpt|youtube|spotify/i.test(t)) return 'tech';
+  return 'other';
+}
+
+function detectIdeaTag(t) {
+  const existing = S.ideaCategories.map(c => c.name);
+  for (const cat of existing) {
+    if (t.toLowerCase().includes(cat.toLowerCase())) return cat;
+  }
+  return existing[0] || 'Проекты';
+}
+
+function processOmniCommand(rawInput) {
+  const text = String(rawInput || '').trim();
+  if (!text) return;
+
+  const numMatch = text.match(AMOUNT_RX);
+  const hasMoneySignal = /^[+\-−]/.test(text) || EXPENSE_WORDS.test(text) || INCOME_WORDS.test(text) || /₴|\$|€|грн|евро|євро|дол/i.test(text);
+
+  if (numMatch && hasMoneySignal) {
+    let amount = parseFloat(numMatch[1].replace(',', '.'));
+    if (/(?:к|k|тис|тыс)(?=$|[\s.,!?])/i.test(numMatch[0])) amount *= 1000;
+    if (amount > 0 && amount < 1e8) {
+      const type = (/^\+/.test(text) || (INCOME_WORDS.test(text) && !EXPENSE_WORDS.test(text))) ? 'income' : 'expense';
+      const wallet = /€|евро|євро/i.test(text) ? 'eur' : (/\$|дол|бакс/i.test(text) ? 'usd' : (/нал|готів|кеш/i.test(text) ? 'cash' : 'card'));
+      const cleanNote = text.replace(/^[+\-−]\s*/, '').replace(numMatch[0], '').trim();
+      const cat = detectCategoryFromText(cleanNote, type);
+      const tx = addTransaction({
+        type, wallet, category: cat, amount: round2(amount),
+        note: cleanNote ? cleanNote[0].toUpperCase() + cleanNote.slice(1) : ''
+      });
+      switchTab('viewCapital');
+      showToast(`${type === 'income' ? '+' : '−'}${fmtMoney(tx.amount, WALLET_META[tx.wallet].sym)}`, () => deleteTransaction(tx.id));
+      return;
+    }
+  }
+
+  const isActionTask = /^(сделать|зробити|решить|вирішити|выучить|повторить|написать|купить|позвонить|подготовить|прочитать|сходить|закрыть|оплатить)\b/i.test(text)
+    || /\b(сегодня|сьогодні|завтра|срочно)\b/i.test(text);
+
+  if (isActionTask) {
+    const skill = detectSkillFromText(text);
+    addTask(text[0].toUpperCase() + text.slice(1), skill, 50);
+    switchTab('viewFocus');
+    showToast('Задача добавлена');
+  } else {
+    addIdea(text[0].toUpperCase() + text.slice(1), detectIdeaTag(text));
+    switchTab('viewIdeas');
+    showToast('Идея сохранена');
+  }
+}
+
+/* =========================================================================
+   CRUD OPERATIONS
+   ========================================================================= */
+function addTask(title, skill = 'nmt', xp = 50) {
+  S.tasks.unshift({ id: uid(), title, skill, xp, done: false, ts: Date.now() });
+  saveState(); renderFocus();
+}
+function updateTask(id, title, skill, xp) {
+  const t = S.tasks.find(x => x.id === id);
+  if (t) { t.title = title; t.skill = skill; t.xp = xp; saveState(); renderFocus(); }
+}
+function toggleTask(id) {
+  const t = S.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  t.doneTs = t.done ? Date.now() : null;
+  if (t.done) { haptic(15); showToast(`+${t.xp} XP`); }
+  saveState(); renderFocus();
+}
+function deleteTask(id) {
+  S.tasks = S.tasks.filter(x => x.id !== id);
+  saveState(); renderFocus();
+}
+function addTransaction({ type, wallet, category, amount, note }) {
+  const tx = { id: uid(), ts: Date.now(), type, wallet, category, amount: round2(amount), note: note || '' };
+  S.tx.unshift(tx);
+  saveState(); renderCapital();
+  return tx;
+}
+function updateTransaction(id, patch) {
+  const idx = S.tx.findIndex(x => x.id === id);
+  if (idx >= 0) { S.tx[idx] = { ...S.tx[idx], ...patch, amount: round2(patch.amount) }; saveState(); renderCapital(); }
+}
+function deleteTransaction(id) {
+  S.tx = S.tx.filter(x => x.id !== id);
+  saveState(); renderCapital();
+}
+function addIdea(text, tag = 'Проекты') {
+  if (!text.trim()) return;
+  S.ideas.unshift({ id: uid(), text: text.trim(), tag, ts: Date.now() });
+  saveState(); renderIdeas();
+}
+function convertIdeaToTask(id) {
+  const idea = S.ideas.find(x => x.id === id);
+  if (!idea) return;
+  addTask(idea.text, detectSkillFromText(idea.text), 50);
+  S.ideas = S.ideas.filter(x => x.id !== id);
+  saveState(); renderIdeas();
+  switchTab('viewFocus');
+  showToast('Перенесено в задачи');
+}
+function deleteIdea(id) {
+  S.ideas = S.ideas.filter(x => x.id !== id);
+  saveState(); renderIdeas();
+}
+
+/* =========================================================================
+   POMODORO TIMER + SHADE SYNC
+   ========================================================================= */
+const Timer = {
+  durationMin: 25,
+  startedDurationMin: 25,
+  remainingSec: 25 * 60,
+  running: false,
+  endTime: null,
+  skillIdx: 0,
+  intervalId: null
+};
+
+function saveTimerState() {
+  try {
+    localStorage.setItem(TIMER_STATE_KEY, JSON.stringify({
+      durationMin: Timer.durationMin,
+      startedDurationMin: Timer.startedDurationMin,
+      remainingSec: Timer.remainingSec,
+      running: Timer.running,
+      endTime: Timer.endTime,
+      skillIdx: Timer.skillIdx
+    }));
+  } catch (e) {}
+}
+
+function loadTimerState() {
+  try {
+    const raw = localStorage.getItem(TIMER_STATE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    Timer.durationMin = saved.durationMin || 25;
+    Timer.startedDurationMin = saved.startedDurationMin || Timer.durationMin;
+    Timer.skillIdx = saved.skillIdx || 0;
+    Timer.running = !!saved.running;
+    Timer.endTime = saved.endTime || null;
+    if (Timer.running && Timer.endTime) {
+      const left = Math.round((Timer.endTime - Date.now()) / 1000);
+      if (left <= 0) {
+        Timer.running = false;
+        Timer.endTime = null;
+        const mins = Timer.startedDurationMin;
+        S.focusLogs.unshift({ id: uid(), ts: Date.now(), minutes: mins, skill: SKILLS[Timer.skillIdx % SKILLS.length].id, xp: mins * 2 });
+        Timer.remainingSec = Timer.durationMin * 60;
+        saveState(); saveTimerState();
+      } else {
+        Timer.remainingSec = left;
+        startTimerInterval();
+      }
+    } else {
+      Timer.remainingSec = typeof saved.remainingSec === 'number' ? saved.remainingSec : Timer.durationMin * 60;
+    }
+  } catch (e) {}
+}
+
+function currentSkillObj() { return SKILLS[Timer.skillIdx % SKILLS.length]; }
+
+function setTimerDuration(min) {
+  if (Timer.running) { showToast('Поставь на паузу'); return; }
+  haptic(8);
+  Timer.durationMin = min;
+  Timer.startedDurationMin = min;
+  Timer.remainingSec = min * 60;
+  saveTimerState(); updateTimerUI();
+}
+
+function startTimerInterval() {
+  clearInterval(Timer.intervalId);
+  Timer.intervalId = setInterval(() => {
+    if (!Timer.running || !Timer.endTime) return;
+    const left = Math.max(0, Math.round((Timer.endTime - Date.now()) / 1000));
+    Timer.remainingSec = left;
+    if (left <= 0) {
+      completeFocusSession(Timer.startedDurationMin);
+    } else {
+      updateTimerUI();
+      ShadeWidget.sync(true, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
+    }
+  }, 1000);
+}
+
+function toggleTimer() {
+  haptic(14);
+  if (Timer.running) {
+    if (Timer.endTime) Timer.remainingSec = Math.max(0, Math.round((Timer.endTime - Date.now()) / 1000));
+    clearInterval(Timer.intervalId);
+    Timer.running = false;
+    Timer.endTime = null;
+    ShadeWidget.sync(false, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
+  } else {
+    if (Timer.remainingSec <= 0) Timer.remainingSec = Timer.durationMin * 60;
+    if (Timer.remainingSec === Timer.durationMin * 60) Timer.startedDurationMin = Timer.durationMin;
+    Timer.running = true;
+    Timer.endTime = Date.now() + Timer.remainingSec * 1000;
+    ShadeWidget.sync(true, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
+    startTimerInterval();
+  }
+  saveTimerState(); updateTimerUI();
+}
+
+function resetTimer() {
+  haptic(10);
+  clearInterval(Timer.intervalId);
+  Timer.running = false;
+  Timer.endTime = null;
+  Timer.remainingSec = Timer.durationMin * 60;
+  Timer.startedDurationMin = Timer.durationMin;
+  ShadeWidget.stop();
+  saveTimerState(); updateTimerUI();
+}
+
+function finishFocusSessionEarly() {
+  if (Timer.running && Timer.endTime) Timer.remainingSec = Math.max(0, Math.round((Timer.endTime - Date.now()) / 1000));
+  const elapsedMin = Math.floor((Timer.startedDurationMin * 60 - Timer.remainingSec) / 60);
+  if (elapsedMin < 1) { showToast('Подожди хотя бы 1 минуту'); return; }
+  completeFocusSession(elapsedMin);
+}
+
+function completeFocusSession(minsEarned) {
+  clearInterval(Timer.intervalId);
+  Timer.running = false;
+  Timer.endTime = null;
+  const xp = minsEarned * 2;
+  const sk = currentSkillObj();
+  S.focusLogs.unshift({ id: uid(), ts: Date.now(), minutes: minsEarned, skill: sk.id, xp });
+  Timer.remainingSec = Timer.durationMin * 60;
+  Timer.startedDurationMin = Timer.durationMin;
+  haptic([100, 60, 120]);
+  ShadeWidget.stop();
+  ShadeWidget.notifyFinished(minsEarned, xp, sk.name);
+  saveState(); saveTimerState(); renderFocus();
+  showToast(`Засчитано ${minsEarned} мин · +${xp} XP`);
+}
+
+function updateTimerUI() {
+  const m = String(Math.floor(Timer.remainingSec / 60)).padStart(2, '0');
+  const s = String(Timer.remainingSec % 60).padStart(2, '0');
+  $('#timerDisplay').textContent = `${m}:${s}`;
+  $('#timerPlayIcon').classList.toggle('hidden', Timer.running);
+  $('#timerPauseIcon').classList.toggle('hidden', !Timer.running);
+  document.body.classList.toggle('in-flow', !!Timer.running);
+
+  const flowDot = $('#flowStatusDot');
+  const flowLabel = $('#flowStatusLabel');
+  if (flowDot) flowDot.classList.toggle('pulse-live', !!Timer.running);
+  if (flowLabel) flowLabel.textContent = Timer.running ? 'В потоке · Активно' : 'Поток · Сегодня';
+
+  const totalSec = Timer.startedDurationMin * 60;
+  const pct = totalSec > 0 ? Math.max(0, Math.min(100, (Timer.remainingSec / totalSec) * 100)) : 100;
+  const progBar = $('#timerLinearProgress');
+  if (progBar) progBar.style.width = `${pct}%`;
+
+  const elapsedSec = totalSec - Timer.remainingSec;
+  const isDirty = Timer.running || Timer.remainingSec !== Timer.durationMin * 60;
+  $('#timerResetBtn').classList.toggle('hidden', !isDirty);
+  $('#timerFinishEarlyBtn').classList.toggle('hidden', !(elapsedSec >= 60 && Timer.remainingSec > 0));
+
+  $$('.dur-btn').forEach(b => {
+    const active = Number(b.dataset.dur) === Timer.durationMin;
+    b.className = `dur-btn px-2 py-0.5 rounded-lg text-[11px] font-bold ${active ? 'bg-white/15 text-white' : 'text-white/50'}`;
+  });
+
+  const sk = currentSkillObj();
+  $('#focusSkillLabel').textContent = `${sk.name} • ${sk.subtitle}`;
+  $('#focusSkillDot').style.background = sk.color;
+  $('#timerDot').style.background = sk.color;
+}
+
+ShadeWidget.bindHandlers(
+  () => { if (!Timer.running) toggleTimer(); },
+  () => { if (Timer.running) toggleTimer(); },
+  () => { resetTimer(); }
+);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Timer.running && Timer.endTime) {
+    const left = Math.round((Timer.endTime - Date.now()) / 1000);
+    if (left <= 0) completeFocusSession(Timer.startedDurationMin);
+    else { Timer.remainingSec = left; updateTimerUI(); }
+  }
+});
+
+/* =========================================================================
+   XP, STREAK & RENDERERS
+   ========================================================================= */
+function calculateXPStats() {
+  let totalXP = 0, todayXP = 0, todayFocusMin = 0;
+  const today = todayStr();
+  const activeDays = new Set([today]);
+
+  for (const t of S.tasks) {
+    if (t.done) {
+      totalXP += t.xp;
+      if (t.doneTs) {
+        const dStr = new Date(t.doneTs).toISOString().slice(0, 10);
+        activeDays.add(dStr);
+        if (dStr === today) todayXP += t.xp;
+      }
+    }
+  }
+  for (const f of S.focusLogs) {
+    totalXP += f.xp;
+    const dStr = new Date(f.ts).toISOString().slice(0, 10);
+    activeDays.add(dStr);
+    if (dStr === today) { todayXP += f.xp; todayFocusMin += f.minutes; }
+  }
+
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(Date.now() - i * 86400 * 1000).toISOString().slice(0, 10);
+    if (activeDays.has(d)) streak++;
+    else break;
+  }
+
+  const level = Math.floor(totalXP / 500) + 1;
+  const rank = RANKS[Math.min(RANKS.length - 1, Math.floor((level - 1) / 2))];
+  return { totalXP, todayXP, todayFocusMin, level, currentLvlXP: totalXP % 500, streak, rank };
+}
+
+let activeTab = localStorage.getItem(ACTIVE_TAB_KEY) || 'viewFocus';
+let ideaFilter = localStorage.getItem('lifeos_idea_filter') || 'Все';
+let showAllTx = false;
+
+function switchTab(id, scrollTop = true) {
+  if (!$('#' + id)) id = 'viewFocus';
+  if (activeTab !== id) haptic(8);
+  activeTab = id;
+  try { localStorage.setItem(ACTIVE_TAB_KEY, id); } catch (e) {}
+  document.body.setAttribute('data-tab', id);
+  $$('.tab-view').forEach(el => el.classList.toggle('hidden', el.id !== id));
+  $$('.nav-btn').forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.target === id)));
+  if (scrollTop) window.scrollTo(0, 0);
+}
+
+function updateClock() {
+  const now = new Date();
+  $('#focusClock').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
+  $('#focusDate').textContent = dateStr[0].toUpperCase() + dateStr.slice(1);
+}
+
+function renderFocus() {
+  updateClock();
+  updateTimerUI();
+  const stats = calculateXPStats();
+  $('#focusTodayMinutes').textContent = `· ${stats.todayFocusMin} мин`;
+  $('#streakBadge').textContent = `🔥 ${stats.streak} дн. серия`;
+
+  const doneCount = S.tasks.filter(t => t.done).length;
+  $('#tasksCounter').textContent = `${doneCount} / ${S.tasks.length}`;
+  const tasksBox = $('#tasksList');
+  if (!S.tasks.length) {
+    tasksBox.innerHTML = `<div class="card-glass py-5 text-center text-xs font-medium text-white/45">Задач нет. Нажми «+» или введи внизу.</div>`;
+  } else {
+    tasksBox.innerHTML = S.tasks.map(t => {
+      const sk = SKILLS.find(s => s.id === t.skill);
+      return `
+        <div class="card-glass p-3.5 flex items-start gap-3 ${t.done ? 'opacity-60' : ''}">
+          <button type="button" data-toggle-task="${esc(t.id)}" class="btn-press w-5 h-5 mt-0.5 rounded-full border flex items-center justify-center shrink-0 text-xs font-bold ${t.done ? 'bg-blue border-blue text-white' : 'border-white/30'}">
+            ${t.done ? '✓' : ''}
+          </button>
+          <div class="flex-1 min-w-0 cursor-pointer" data-edit-task="${esc(t.id)}">
+            <div class="text-sm font-semibold leading-snug break-words ${t.done ? 'line-through text-white/45' : 'text-white'}">${esc(t.title)}</div>
+            ${sk ? `<div class="inline-flex items-center gap-1 text-[11px] font-bold text-white/50 mt-1"><span class="w-1.5 h-1.5 rounded-full" style="background:${sk.color}"></span>${esc(sk.name)}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-xs font-extrabold text-blue tabnum">+${t.xp} XP</span>
+            <button type="button" data-del-task="${esc(t.id)}" class="text-white/40 text-xs px-1.5 py-0.5">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  $('#lvlBadgeNum').textContent = stats.level;
+  $('#lvlTitle').textContent = `LVL ${stats.level}`;
+  $('#rankTitle').textContent = `· ${stats.rank}`;
+  $('#xpProgressText').textContent = `${stats.currentLvlXP} / 500 XP`;
+  $('#xpTodayGain').textContent = `+${stats.todayXP} XP`;
+  $('#xpBar').style.width = `${Math.max(6, Math.round((stats.currentLvlXP / 500) * 100))}%`;
+}
+
+function renderSparkline() {
+  const box = $('#sparklineBox');
+  const pts = S.capitalHistory.slice(-14).map(x => x.totalUAH);
+  if (pts.length < 2) {
+    const cur = getTotalCapitalUAH();
+    pts.unshift(cur * 0.94, cur * 0.97, cur * 0.96, cur * 0.99, cur);
+  }
+  const min = Math.min(...pts) * 0.985;
+  const max = Math.max(...pts) * 1.015 || 1;
+  const w = 360, h = 96;
+  const coords = pts.map((v, i) => [
+    (i / (pts.length - 1)) * (w - 14),
+    h - ((v - min) / (max - min || 1)) * (h - 24) - 10
+  ]);
+  const polyStr = coords.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const areaStr = `0,${h} ${polyStr} ${coords[coords.length - 1][0].toFixed(1)},${h}`;
+  const last = coords[coords.length - 1];
+  box.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="capAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#10B981" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#10B981" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <polygon points="${areaStr}" fill="url(#capAreaGrad)"/>
+      <polyline points="${polyStr}" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.5" fill="#10B981" stroke="#080A0F" stroke-width="2"/>
+    </svg>
+  `;
+}
+
+function renderCapital() {
+  document.body.classList.toggle('privacy-active', !!S.hiddenBalance);
+  const b = getBalances();
+  const totalUAH = getTotalCapitalUAH();
+  const uahCombined = round2((b.cash || 0) + (b.card || 0));
+
+  $('#totalCapitalDisplay').textContent = fmtMoney(totalUAH, '₴', false);
+  $('#ratesBadge').textContent = `€ ${S.rates.EUR} · $ ${S.rates.USD}`;
+  $('#ratesUpdatedTime').textContent = `· ${S.rates.source || 'НБУ'}`;
+
+  const weekAgo = Date.now() - 7 * 86400 * 1000;
+  let net7d = 0;
+  for (const t of S.tx) if (t.ts >= weekAgo) net7d += (t.type === 'income' ? 1 : -1) * walletToUAH(t.wallet, t.amount);
+  const pctWeek = ((net7d / Math.max(1, totalUAH - net7d)) * 100).toFixed(1);
+  const trendEl = $('#capitalTrendBadge');
+  trendEl.textContent = `${net7d >= 0 ? '↑ +' : '↓ '}${pctWeek}% за неделю`;
+  trendEl.className = `privacy-blur text-xs font-bold tabnum ${net7d >= 0 ? 'text-emerald' : 'text-red'}`;
+
+  renderSparkline();
+
+  $('#tileUahVal').textContent = fmtMoney(uahCombined, '', false);
+  $('#tileEurVal').textContent = fmtMoney(b.eur, '', false);
+  $('#tileUsdVal').textContent = fmtMoney(b.usd, '', false);
+  $('#modalCashVal').textContent = fmtMoney(b.cash, '₴', false);
+  $('#modalCardVal').textContent = fmtMoney(b.card, '₴', true);
+
+  const target = S.goal.target || 100000;
+  const pct = Math.min(100, Math.max(0, (totalUAH / target) * 100));
+  $('#goalNameDisplay').textContent = `Цель: ${S.goal.name || fmtMoney(target, '₴')}`;
+  $('#goalNumbersDisplay').textContent = `${fmtMoney(Math.max(0, totalUAH), '', false)} / ${fmtMoney(target, '₴', false)}`;
+  $('#goalPctDisplay').textContent = `${pct.toFixed(1)}%`;
+  $('#goalLinearBar').style.width = `${pct}%`;
+
+  const forecastEl = $('#goalForecastText');
+  if (totalUAH >= target) {
+    forecastEl.textContent = '✓ Цель достигнута!';
+  } else if (net7d > 0) {
+    const weeksLeft = Math.ceil((target - totalUAH) / net7d);
+    forecastEl.textContent = `~${weeksLeft} нед. при текущем темпе ›`;
+  } else {
+    forecastEl.textContent = 'Изменить ›';
+  }
+
+  const txBox = $('#txList');
+  if (!S.tx.length) {
+    txBox.innerHTML = `<div class="card-glass py-5 text-center text-xs font-medium text-white/45">Операций пока нет. Напиши «-150 кофе» внизу.</div>`;
+  } else {
+    const allCats = [...EXPENSE_CATS, ...INCOME_CATS];
+    const slice = showAllTx ? S.tx : S.tx.slice(0, 6);
+    txBox.innerHTML = slice.map(t => {
+      const cat = allCats.find(c => c.id === t.category) || { name: 'Операция', icon: '🧾' };
+      const wMeta = WALLET_META[t.wallet];
+      return `
+        <div data-edit-tx="${esc(t.id)}" class="btn-press card-glass p-3 flex items-center gap-3 cursor-pointer">
+          <div class="w-9 h-9 rounded-xl bg-white/[0.06] grid place-items-center text-base shrink-0">${cat.icon}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold truncate">${esc(t.note || cat.name)}</div>
+            <div class="text-[11px] font-medium text-white/45">${esc(wMeta.name)} · ${esc(cat.name)}</div>
+          </div>
+          <div class="privacy-blur text-sm font-extrabold tabnum shrink-0 ${t.type === 'income' ? 'text-emerald' : 'text-red'}">
+            ${t.type === 'income' ? '+' : '−'}${fmtMoney(t.amount, wMeta.sym, wMeta.cur !== 'UAH')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderIdeas() {
+  if (ideaFilter !== 'Все' && !S.ideaCategories.some(c => c.name === ideaFilter)) ideaFilter = 'Все';
+
+  $('#ideaTagChips').innerHTML = `
+    <button type="button" data-itag="Все" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 ${ideaFilter === 'Все' ? 'bg-white text-[#080A0F]' : 'card-glass text-white/75'}">Все</button>
+    ${S.ideaCategories.map(cat => `
+      <button type="button" data-itag="${esc(cat.name)}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 flex items-center gap-1.5 ${ideaFilter === cat.name ? 'bg-white text-[#080A0F]' : 'card-glass text-white/75'}">
+        <span class="w-2 h-2 rounded-full" style="background:${esc(cat.color)}"></span>
+        <span>${esc(cat.name)}</span>
+      </button>
+    `).join('')}
+    <button type="button" id="addCatChipBtn" class="px-3.5 py-1.5 rounded-full card-glass text-white text-xs font-extrabold shrink-0">+ Категория</button>
+  `;
+
+  const filtered = ideaFilter === 'Все' ? S.ideas : S.ideas.filter(i => i.tag === ideaFilter);
+  $('#ideasCountRight').textContent = `${filtered.length}`;
+
+  const box = $('#ideasList');
+  if (!filtered.length) {
+    box.innerHTML = `<div class="card-glass py-5 text-center text-xs font-medium text-white/45">Идей в этой категории пока нет.</div>`;
+    return;
+  }
+
+  box.innerHTML = filtered.map(i => {
+    const catObj = S.ideaCategories.find(c => c.name === i.tag);
+    const dotColor = catObj ? catObj.color : '#8B5CF6';
+    return `
+      <div class="card-glass p-3.5 flex items-start justify-between gap-3">
+        <div data-edit-idea="${esc(i.id)}" class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1.5" style="background:${esc(dotColor)}"></span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold leading-snug break-words">${esc(i.text)}</div>
+            <div class="text-[10px] font-bold text-white/45 mt-1">${esc(i.tag || '')}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-idea-to-task="${esc(i.id)}" class="btn-press text-xs font-extrabold text-violet px-2.5 py-1 rounded-lg bg-violet/20">В план ›</button>
+          <button type="button" data-del-idea="${esc(i.id)}" class="text-white/40 text-xs px-1.5 py-1">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAll() { renderFocus(); renderCapital(); renderIdeas(); }
+
+/* =========================================================================
+   EVENT LISTENERS & MODALS
+   ========================================================================= */
+let toastTimer = null;
+function showToast(msg, undoFn = null) {
+  $('#toastText').textContent = msg;
+  const btn = $('#toastUndoBtn');
+  if (undoFn) { btn.classList.remove('hidden'); btn.onclick = () => { $('#toast').classList.add('hidden'); undoFn(); }; }
+  else btn.classList.add('hidden');
+  $('#toast').classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.add('hidden'), undoFn ? 4000 : 2500);
+}
+
+$$('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.target)));
+$$('.dur-btn').forEach(btn => btn.addEventListener('click', () => setTimerDuration(Number(btn.dataset.dur))));
+$('#timerToggleBtn').addEventListener('click', toggleTimer);
+$('#timerResetBtn').addEventListener('click', resetTimer);
+$('#timerFinishEarlyBtn').addEventListener('click', finishFocusSessionEarly);
+$('#cycleFocusSkillBtn').addEventListener('click', () => {
+  Timer.skillIdx = (Timer.skillIdx + 1) % SKILLS.length;
+  saveTimerState();
+  updateTimerUI();
+  if (Timer.running) ShadeWidget.sync(true, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
+});
+
+/* Task Modal */
+let editingTaskId = null, newTaskSkill = 'nmt', newTaskXP = 50;
+function openTaskModal(task = null) {
+  editingTaskId = task ? task.id : null;
+  newTaskSkill = task ? task.skill : 'nmt';
+  newTaskXP = task ? task.xp : 50;
+  $('#tmModalTitle').textContent = task ? 'Редактировать задачу' : 'Новая задача';
+  $('#tmTitleInp').value = task ? task.title : '';
+  $('#tmSkillChips').innerHTML = SKILLS.map(s => `<button type="button" data-tms="${s.id}" class="px-3 py-1.5 rounded-full text-xs font-bold ${newTaskSkill === s.id ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}">${s.name}</button>`).join('');
+  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
+  openModal('taskModal');
+}
+$('#openAddTaskModal').addEventListener('click', () => openTaskModal(null));
+$('#tasksList').addEventListener('click', e => {
+  const tog = e.target.closest('[data-toggle-task]'); if (tog) { toggleTask(tog.dataset.toggleTask); return; }
+  const del = e.target.closest('[data-del-task]'); if (del) { deleteTask(del.dataset.delTask); return; }
+  const ed = e.target.closest('[data-edit-task]'); if (ed) { const t = S.tasks.find(x => x.id === ed.dataset.editTask); if (t) openTaskModal(t); }
+});
+$('#tmSkillChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-tms]'); if (!b) return;
+  newTaskSkill = b.dataset.tms;
+  $$('#tmSkillChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${x.dataset.tms === newTaskSkill ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
+});
+$('#tmXpChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-xp]'); if (!b) return;
+  newTaskXP = Number(b.dataset.xp);
+  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
+});
+$('#saveTmBtn').addEventListener('click', () => {
+  const v = $('#tmTitleInp').value.trim(); if (!v) return;
+  if (editingTaskId) updateTask(editingTaskId, v, newTaskSkill, newTaskXP);
+  else addTask(v, newTaskSkill, newTaskXP);
+  closeModal('taskModal');
+});
+
+/* Capital Modals */
+$('#toggleHideBalance').addEventListener('click', () => { S.hiddenBalance = !S.hiddenBalance; saveState(); renderCapital(); });
+$('#refreshRatesBtn').addEventListener('click', () => fetchLiveRates(true));
+$('#toggleAllTxBtn').addEventListener('click', () => { showAllTx = !showAllTx; $('#toggleAllTxBtn').textContent = showAllTx ? 'Свернуть' : 'Все →'; renderCapital(); });
+$('#tileUahBtn').addEventListener('click', () => openModal('uahWalletsModal'));
+
+let editingWalletId = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-edit-wallet]');
+  if (!b) return;
+  editingWalletId = b.dataset.editWallet;
+  $('#wmTitle').textContent = `Счёт: ${WALLET_META[editingWalletId].name}`;
+  $('#wmCurUnit').textContent = WALLET_META[editingWalletId].sym;
+  $('#wmAmountInp').value = getBalances()[editingWalletId];
+  closeModal('uahWalletsModal');
+  openModal('walletModal');
+});
+$('#saveWmBtn').addEventListener('click', () => {
+  const val = parseNum($('#wmAmountInp').value); if (!Number.isFinite(val)) return;
+  S.initial[editingWalletId] = round2((S.initial[editingWalletId] || 0) + (val - getBalances()[editingWalletId]));
+  saveState(); renderCapital(); closeModal('walletModal'); showToast('Баланс обновлён');
+});
+
+$('#editGoalCardBtn').addEventListener('click', () => {
+  $('#gmNameInp').value = S.goal.name || '';
+  $('#gmTargetInp').value = S.goal.target || 100000;
+  openModal('goalModal');
+});
+$('#saveGmBtn').addEventListener('click', () => {
+  const t = parseNum($('#gmTargetInp').value); if (!(t > 0)) return;
+  S.goal = { name: $('#gmNameInp').value.trim() || fmtMoney(t, '₴'), target: round2(t) };
+  saveState(); renderCapital(); closeModal('goalModal');
+});
+
+const TxForm = { editId: null, type: 'expense', wallet: 'card', category: 'food' };
+function renderTxForm() {
+  $('#txModalTitle').textContent = TxForm.editId ? 'Редактировать операцию' : 'Новая операция';
+  $('#deleteTxBtn').classList.toggle('hidden', !TxForm.editId);
+  $$('.tx-type-btn').forEach(b => {
+    const active = b.dataset.txtype === TxForm.type;
+    b.className = `tx-type-btn py-2 rounded-lg text-xs font-extrabold ${active ? (TxForm.type === 'expense' ? 'bg-red/20 text-red' : 'bg-emerald/20 text-emerald') : 'text-white/50'}`;
+  });
+  $('#modalWalletChips').innerHTML = WALLETS.map(w => `<button type="button" data-mw="${w}" class="py-1.5 rounded-xl text-[11px] font-extrabold ${TxForm.wallet === w ? 'bg-emerald text-[#041F17]' : 'bg-white/10 text-white/75'}">${WALLET_META[w].name}</button>`).join('');
+  const cats = TxForm.type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+  if (!cats.some(c => c.id === TxForm.category)) TxForm.category = cats[0].id;
+  $('#modalCatChips').innerHTML = cats.map(c => `<button type="button" data-mc="${c.id}" class="px-2.5 py-1 rounded-full text-[11px] font-bold ${TxForm.category === c.id ? 'bg-white text-[#080A0F]' : 'bg-white/10 text-white/75'}">${c.icon} ${c.name}</button>`).join('');
+  $('#txCurUnit').textContent = WALLET_META[TxForm.wallet].sym;
+}
+function openTxModal(tx = null, defaultType = 'expense') {
+  if (tx) { TxForm.editId = tx.id; TxForm.type = tx.type; TxForm.wallet = tx.wallet; TxForm.category = tx.category; $('#txAmountInp').value = tx.amount; $('#txNoteInp').value = tx.note; }
+  else { TxForm.editId = null; TxForm.type = defaultType; TxForm.wallet = 'card'; TxForm.category = defaultType === 'income' ? 'biz_inc' : 'food'; $('#txAmountInp').value = ''; $('#txNoteInp').value = ''; }
+  renderTxForm(); openModal('txModal');
+}
+$('#openAddTxModal').addEventListener('click', () => openTxModal(null));
+$('#txList').addEventListener('click', e => { const r = e.target.closest('[data-edit-tx]'); if (r) { const tx = S.tx.find(x => x.id === r.dataset.editTx); if (tx) openTxModal(tx); } });
+$$('.tx-type-btn').forEach(b => b.addEventListener('click', () => { TxForm.type = b.dataset.txtype; renderTxForm(); }));
+$('#modalWalletChips').addEventListener('click', e => { const b = e.target.closest('[data-mw]'); if (b) { TxForm.wallet = b.dataset.mw; renderTxForm(); } });
+$('#modalCatChips').addEventListener('click', e => { const b = e.target.closest('[data-mc]'); if (b) { TxForm.category = b.dataset.mc; renderTxForm(); } });
+$('#saveTxBtn').addEventListener('click', () => {
+  const amt = parseNum($('#txAmountInp').value); if (!(amt > 0)) return;
+  const payload = { type: TxForm.type, wallet: TxForm.wallet, category: TxForm.category, amount: amt, note: $('#txNoteInp').value.trim() };
+  if (TxForm.editId) updateTransaction(TxForm.editId, payload);
+  else addTransaction(payload);
+  closeModal('txModal');
+});
+$('#deleteTxBtn').addEventListener('click', () => { if (TxForm.editId) { deleteTransaction(TxForm.editId); closeModal('txModal'); } });
+
+/* Ideas & Categories */
+let pickedCatColor = CAT_COLORS[0];
+function openCategoryModal() {
+  pickedCatColor = CAT_COLORS[0];
+  $('#newCatNameInp').value = '';
+  $('#catColorPalette').innerHTML = CAT_COLORS.map((c, i) => `<button type="button" data-swatch="${c}" class="w-6 h-6 rounded-full border-2 ${i === 0 ? 'border-white' : 'border-transparent'}" style="background:${c}"></button>`).join('');
+  $('#catManageList').innerHTML = S.ideaCategories.map(cat => `
+    <div class="p-3 rounded-xl bg-white/[0.05] flex items-center justify-between">
+      <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${esc(cat.color)}"></span><span class="text-sm font-bold">${esc(cat.name)}</span></div>
+      ${S.ideaCategories.length > 1 ? `<button type="button" data-del-cat="${esc(cat.name)}" class="text-xs font-extrabold text-red">Удалить</button>` : ''}
+    </div>
+  `).join('');
+  openModal('catModal');
+}
+$('#openCatModalBtn').addEventListener('click', openCategoryModal);
+$('#catColorPalette').addEventListener('click', e => {
+  const sw = e.target.closest('[data-swatch]'); if (!sw) return;
+  pickedCatColor = sw.dataset.swatch;
+  $$('#catColorPalette button').forEach(x => x.classList.toggle('border-white', x === sw));
+});
+$('#createCatBtn').addEventListener('click', () => {
+  const name = $('#newCatNameInp').value.trim(); if (!name) return;
+  if (!S.ideaCategories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    S.ideaCategories.push({ name, color: pickedCatColor });
+    ideaFilter = name; saveState(); renderIdeas(); openCategoryModal();
+  }
+});
+$('#catManageList').addEventListener('click', e => {
+  const b = e.target.closest('[data-del-cat]'); if (!b) return;
+  S.ideaCategories = S.ideaCategories.filter(c => c.name !== b.dataset.delCat);
+  saveState(); renderIdeas(); openCategoryModal();
+});
+
+let editingIdeaId = null, editingIdeaTag = 'Проекты';
+$('#ideasList').addEventListener('click', e => {
+  const c = e.target.closest('[data-idea-to-task]'); if (c) { convertIdeaToTask(c.dataset.ideaToTask); return; }
+  const d = e.target.closest('[data-del-idea]'); if (d) { deleteIdea(d.dataset.delIdea); return; }
+  const ed = e.target.closest('[data-edit-idea]');
+  if (ed) {
+    const idea = S.ideas.find(x => x.id === ed.dataset.editIdea); if (!idea) return;
+    editingIdeaId = idea.id; editingIdeaTag = idea.tag;
+    $('#editIdeaTextInp').value = idea.text;
+    $('#editIdeaCatChips').innerHTML = S.ideaCategories.map(cat => `<button type="button" data-eicat="${esc(cat.name)}" class="px-3 py-1 rounded-full text-xs font-bold ${editingIdeaTag === cat.name ? 'bg-violet text-white' : 'bg-white/10 text-white/75'}">${esc(cat.name)}</button>`).join('');
+    openModal('editIdeaModal');
+  }
+});
+$('#editIdeaCatChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-eicat]'); if (!b) return;
+  editingIdeaTag = b.dataset.eicat;
+  $$('#editIdeaCatChips button').forEach(x => x.className = `px-3 py-1 rounded-full text-xs font-bold ${x.dataset.eicat === editingIdeaTag ? 'bg-violet text-white' : 'bg-white/10 text-white/75'}`);
+});
+$('#saveEditIdeaBtn').addEventListener('click', () => {
+  const txt = $('#editIdeaTextInp').value.trim(); if (!txt || !editingIdeaId) return;
+  const idea = S.ideas.find(x => x.id === editingIdeaId);
+  if (idea) { idea.text = txt; idea.tag = editingIdeaTag; saveState(); renderIdeas(); }
+  closeModal('editIdeaModal');
+});
+
+$('#quickIdeaAddBtn').addEventListener('click', () => {
+  const v = $('#quickIdeaInput').value.trim(); if (!v) return;
+  addIdea(v, ideaFilter === 'Все' ? detectIdeaTag(v) : ideaFilter);
+  $('#quickIdeaInput').value = ''; showToast('Идея добавлена');
+});
+$('#quickIdeaInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#quickIdeaAddBtn').click(); } });
+$('#ideaTagChips').addEventListener('click', e => {
+  if (e.target.closest('#addCatChipBtn')) { openCategoryModal(); return; }
+  const b = e.target.closest('[data-itag]');
+  if (b) { ideaFilter = b.dataset.itag; localStorage.setItem('lifeos_idea_filter', ideaFilter); renderIdeas(); }
+});
+
+/* Analytics & Settings */
+function openAnalytics() {
+  const weekAgo = Date.now() - 7 * 86400 * 1000;
+  const recentFocus = S.focusLogs.filter(f => f.ts >= weekAgo);
+  const focusMin = recentFocus.reduce((a, b) => a + b.minutes, 0);
+  const tasksDone = S.tasks.filter(t => t.done && (t.doneTs || t.ts) >= weekAgo).length;
+
+  let net = 0, totalExp = 0;
+  const expByCat = {};
+  for (const t of S.tx) {
+    if (t.ts >= weekAgo) {
+      const uah = walletToUAH(t.wallet, t.amount);
+      if (t.type === 'income') net += uah;
+      else {
+        net -= uah;
+        totalExp += uah;
+        expByCat[t.category] = (expByCat[t.category] || 0) + uah;
+      }
+    }
+  }
+
+  $('#wrFocusHrs').textContent = `${(focusMin / 60).toFixed(1)} ч`;
+  $('#wrTasksDone').textContent = tasksDone;
+  $('#wrNetMoney').textContent = `${net >= 0 ? '+' : '−'}${fmtMoney(Math.abs(net), '₴')}`;
+
+  const skillBox = $('#skillBreakdownBox');
+  if (!focusMin) {
+    skillBox.innerHTML = `<div class="text-xs text-white/45 py-2">За неделю фокус-сессий не было</div>`;
+  } else {
+    skillBox.innerHTML = SKILLS.map(sk => {
+      const mins = recentFocus.filter(f => f.skill === sk.id).reduce((a, b) => a + b.minutes, 0);
+      if (!mins) return '';
+      const pct = Math.round((mins / focusMin) * 100);
+      return `
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>${sk.name}</span>
+            <span class="tabnum text-white/75">${mins} мин (${pct}%)</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width:${pct}%; background:${sk.color}"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const catBox = $('#catBreakdownBox');
+  const entries = Object.entries(expByCat).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) {
+    catBox.innerHTML = `<div class="text-xs text-white/45 py-2">Расходов за 7 дней нет</div>`;
+  } else {
+    catBox.innerHTML = entries.map(([cid, val]) => {
+      const cObj = EXPENSE_CATS.find(x => x.id === cid) || { name: 'Другое', icon: '🧾', color: '#64748B' };
+      const pct = Math.round((val / Math.max(1, totalExp)) * 100);
+      return `
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>${cObj.icon} ${cObj.name}</span>
+            <span class="tabnum text-white/80">${fmtMoney(val, '₴')} (${pct}%)</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div class="h-full rounded-full" style="width:${pct}%; background:${cObj.color}"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  openModal('analyticsModal');
+}
+$('#openStatsBtn').addEventListener('click', openAnalytics);
+$('#openFinanceStatsBtn').addEventListener('click', openAnalytics);
+$('#openSettingsBtn').addEventListener('click', () => {
+  $('#setEurRate').value = S.rates.EUR;
+  $('#setUsdRate').value = S.rates.USD;
+  openModal('settingsModal');
+});
+$('#testNotifShadeBtn').addEventListener('click', () => {
+  ShadeWidget.requestNotifPerm();
+  ShadeWidget.sync(Timer.running, Timer.remainingSec, Timer.startedDurationMin * 60, currentSkillObj());
+  showToast('Сигнал отправлен в шторку');
+});
+$('#forceFetchRatesBtn').addEventListener('click', () => fetchLiveRates(true));
+$('#setEurRate').addEventListener('input', e => { const n = parseNum(e.target.value); if (n > 0) { S.rates.EUR = n; saveState(); renderCapital(); } });
+$('#setUsdRate').addEventListener('input', e => { const n = parseNum(e.target.value); if (n > 0) { S.rates.USD = n; saveState(); renderCapital(); } });
+
+$('#exportJsonBtn').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+  a.download = `lifeos-backup-${todayStr()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+});
+$('#importJsonBtn').addEventListener('click', () => $('#importJsonFile').click());
+$('#importJsonFile').addEventListener('change', e => {
+  const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const p = JSON.parse(r.result);
+      if (!p || !p.initial) throw new Error();
+      S = Object.assign(defaultState(), p);
+      saveState(); renderAll(); closeModal('settingsModal'); showToast('Данные восстановлены');
+    } catch (err) { showToast('Ошибка файла JSON'); }
+  };
+  r.readAsText(f);
+});
+$('#resetAllBtn').addEventListener('click', () => {
+  if (!confirm('Сбросить все данные приложения?')) return;
+  localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(TIMER_STATE_KEY);
+  S = defaultState(); saveState(); renderAll(); closeModal('settingsModal');
+});
+
+/* Omni-Bar & Voice */
+const omniInput = $('#omniInput');
+const omniDrawer = $('#omniDrawer');
+omniInput.addEventListener('focus', () => omniDrawer.classList.remove('hidden'));
+omniInput.addEventListener('blur', () => setTimeout(() => omniDrawer.classList.add('hidden'), 180));
+
+$$('[data-omni-preset]').forEach(btn => {
+  btn.addEventListener('mousedown', e => e.preventDefault());
+  btn.addEventListener('click', () => {
+    const t = btn.dataset.omniPreset;
+    omniDrawer.classList.add('hidden');
+    if (t === 'expense') openTxModal(null, 'expense');
+    else if (t === 'income') openTxModal(null, 'income');
+    else if (t === 'task') openTaskModal(null);
+    else { switchTab('viewIdeas'); setTimeout(() => $('#quickIdeaInput').focus(), 100); }
+  });
+});
+
+$('#omniSendBtn').addEventListener('click', () => {
+  const v = omniInput.value.trim(); if (!v) return;
+  omniInput.value = ''; processOmniCommand(v);
+});
+omniInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#omniSendBtn').click(); } });
+
+let recognition = null, isListening = false;
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Введи текстом'); omniInput.focus(); return; }
+  if (isListening && recognition) { recognition.stop(); return; }
+  recognition = new SR();
+  recognition.lang = 'ru-RU';
+  recognition.interimResults = true;
+  recognition.onstart = () => { isListening = true; $('#omniMicBtn').classList.add('mic-active'); omniInput.placeholder = 'Слушаю...'; };
+  recognition.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; omniInput.value = t; };
+  recognition.onend = () => {
+    isListening = false; $('#omniMicBtn').classList.remove('mic-active'); omniInput.placeholder = 'Говори или пиши...';
+    const v = omniInput.value.trim(); if (v) { omniInput.value = ''; processOmniCommand(v); }
+  };
+  try { recognition.start(); } catch (e) {}
+}
+$('#omniMicBtn').addEventListener('click', startVoice);
+$('#ideaInlineMicBtn').addEventListener('click', startVoice);
+
 /* Native Android Foreground Service Sync */
 window.onNativeTimerTick = function(sec, tot, running, finished) {
   Timer.remainingSec = sec;
@@ -36,4 +2061,14 @@ resetTimer = function() {
   _origResetTimer();
   if (window.AndroidNative) window.AndroidNative.stopPomodoro();
 };
+
+/* Bootstrap */
+loadTimerState();
+switchTab(activeTab, false);
+renderAll();
+setInterval(updateClock, 15000);
+fetchLiveRates(false);
+})();
 </script>
+</body>
+</html>
