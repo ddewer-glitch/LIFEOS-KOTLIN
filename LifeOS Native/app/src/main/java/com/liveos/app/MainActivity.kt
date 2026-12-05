@@ -32,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         val prefs = getSharedPreferences("monolith_prefs", MODE_PRIVATE)
-        if (prefs.getBoolean("secure_screen", true)) {
+        if (prefs.getBoolean("secure_screen", false)) {
             window.setFlags(
                 WindowManager.LayoutParams.FLAG_SECURE,
                 WindowManager.LayoutParams.FLAG_SECURE
@@ -47,9 +47,10 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             databaseEnabled = true
             allowFileAccess = true
-            cacheMode = WebSettings.LOAD_DEFAULT
+            cacheMode = WebSettings.LOAD_NO_CACHE
             mediaPlaybackRequiresUserGesture = false
         }
+        webView.clearCache(true)
 
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
