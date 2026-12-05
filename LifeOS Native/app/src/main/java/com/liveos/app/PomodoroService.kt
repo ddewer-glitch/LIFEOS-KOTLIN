@@ -19,6 +19,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -31,7 +32,7 @@ class PomodoroService : Service() {
 
     companion object {
         const val CHANNEL_ID = "monolith_pomodoro_channel"
-        const val ALARM_CHANNEL_ID = "monolith_alarm_channel_v2"
+        const val ALARM_CHANNEL_ID = "monolith_alarm_channel_v3"
         const val NOTIF_ID = 1001
         const val ALARM_NOTIF_ID = 1002
 
@@ -165,12 +166,24 @@ class PomodoroService : Service() {
         return START_NOT_STICKY
     }
 
+    private fun friendlyAppName(pkg: String): String {
+        val low = pkg.lowercase(Locale.ROOT)
+        return when {
+            low.contains("ayugram") -> "AyuGram"
+            low.contains("telegram") -> "Telegram"
+            low.contains("youtube") -> "YouTube"
+            low.contains("musically") || low.contains("tiktok") -> "TikTok"
+            low.contains("instagram") -> "Instagram"
+            else -> "соцсети"
+        }
+    }
+
     private fun checkDistractingApp() {
         if (blockedPackages.isEmpty()) return
         try {
             val usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
             val now = System.currentTimeMillis()
-            val events = usm.queryEvents(now - 4000L, now)
+            val events = usm.queryEvents(now - 3500L, now)
             val event = UsageEvents.Event()
             var lastPkg: String? = null
             while (events.hasNextEvent()) {
@@ -186,6 +199,8 @@ class PomodoroService : Service() {
                     (blockedPackages.contains("com.radolyn.ayugram") && lastPkg.contains("ayugram", ignoreCase = true))
                 if (isBlocked) {
                     val backIntent = Intent(this, MainActivity::class.java).apply {
+                        putExtra("blocked_app_name", friendlyAppName(lastPkg))
+                        putExtra("blocked_rem_sec", remainingSec)
                         addFlags(
                             Intent.FLAG_ACTIVITY_NEW_TASK or
                                 Intent.FLAG_ACTIVITY_SINGLE_TOP or
@@ -270,6 +285,16 @@ class PomodoroService : Service() {
 
     private fun triggerAlarmAndTTS() {
         try {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            @Suppress("DEPRECATION")
+            val wl = pm.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                "monolith:alarm_wake"
+            )
+            wl.acquire(10000L)
+        } catch (_: Exception) {}
+
+        try {
             val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val maxAlarm = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
             val curAlarm = am.getStreamVolume(AudioManager.STREAM_ALARM)
@@ -299,7 +324,7 @@ class PomodoroService : Service() {
                 }
             }, 1200L)
 
-            handler.postDelayed({ stopAlarmSound() }, 18000L)
+            handler.postDelayed({ stopAlarmSound() }, 25000L)
         } catch (_: Exception) {}
 
         try {
@@ -327,11 +352,17 @@ class PomodoroService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val openIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+        val fullScreenIntent = Intent(this, MainActivity::class.java).apply {
+            putExtra("alarm_ringing", true)
+            putExtra("alarm_title", sessionTitle)
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+            )
         }
-        val openPi = PendingIntent.getActivity(
-            this, 98, openIntent,
+        val fullScreenPi = PendingIntent.getActivity(
+            this, 98, fullScreenIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -339,17 +370,23 @@ class PomodoroService : Service() {
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setColor(0xFF3B82F6.toInt())
             .setContentTitle("MONOLITH · Помодоро завершён")
-            .setContentText("$sessionTitle — отличная работа, XP начислен!")
+            .setContentText("$sessionTitle — нажми, чтобы отключить будильник")
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setContentIntent(openPi)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(fullScreenPi)
+            .setFullScreenIntent(fullScreenPi, true)
             .setDeleteIntent(dismissPi)
-            .addAction(0, "Готово / Стоп", dismissPi)
+            .addAction(0, "Отключить", dismissPi)
             .setAutoCancel(true)
             .build()
 
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(ALARM_NOTIF_ID, doneNotif)
+
+        try {
+            startActivity(fullScreenIntent)
+        } catch (_: Exception) {}
     }
 
     private fun serviceActionPi(actionName: String, reqCode: Int): PendingIntent {
@@ -378,7 +415,6 @@ class PomodoroService : Service() {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setColor(0xFF3B82F6.toInt())
-            .setColorized(true)
             .setContentTitle("$timeStr  ·  $sessionTitle")
             .setContentText("$status$noiseStr")
             .setContentIntent(openPi)
