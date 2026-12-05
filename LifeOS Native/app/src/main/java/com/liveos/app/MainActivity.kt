@@ -4,9 +4,13 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -16,10 +20,12 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var speechRecognizer: SpeechRecognizer? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,6 +67,57 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl("file:///android_asset/index.html")
     }
 
+    private fun startNativeVoiceInternal() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 102)
+            return
+        }
+
+        try {
+            speechRecognizer?.destroy()
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
+                setRecognitionListener(object : RecognitionListener {
+                    override fun onReadyForSpeech(params: Bundle?) {
+                        webView.evaluateJavascript("if(window.onNativeVoiceState) window.onNativeVoiceState('listening', '');", null)
+                    }
+                    override fun onBeginningOfSpeech() {}
+                    override fun onRmsChanged(rmsdB: Float) {}
+                    override fun onBufferReceived(buffer: ByteArray?) {}
+                    override fun onEndOfSpeech() {
+                        webView.evaluateJavascript("if(window.onNativeVoiceState) window.onNativeVoiceState('processing', '');", null)
+                    }
+                    override fun onError(error: Int) {
+                        webView.evaluateJavascript("if(window.onNativeVoiceState) window.onNativeVoiceState('error', '');", null)
+                    }
+                    override fun onResults(results: Bundle?) {
+                        val list = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        val text = list?.firstOrNull() ?: ""
+                        val safe = JSONObject.quote(text)
+                        webView.evaluateJavascript("if(window.onNativeVoiceResult) window.onNativeVoiceResult($safe);", null)
+                    }
+                    override fun onPartialResults(partialResults: Bundle?) {
+                        val list = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        val text = list?.firstOrNull() ?: ""
+                        val safe = JSONObject.quote(text)
+                        webView.evaluateJavascript("if(window.onNativeVoiceState) window.onNativeVoiceState('partial', $safe);", null)
+                    }
+                    override fun onEvent(eventType: Int, params: Bundle?) {}
+                })
+            }
+
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            }
+            speechRecognizer?.startListening(intent)
+        } catch (_: Exception) {
+            webView.evaluateJavascript("if(window.onNativeVoiceState) window.onNativeVoiceState('error', '');", null)
+        }
+    }
+
     inner class NativeBridge {
 
         @JavascriptInterface
@@ -90,6 +147,14 @@ class MainActivity : AppCompatActivity() {
         fun stopPomodoro() {
             val intent = Intent(this@MainActivity, PomodoroService::class.java).apply {
                 action = PomodoroService.ACTION_STOP
+            }
+            startService(intent)
+        }
+
+        @JavascriptInterface
+        fun dismissAlarm() {
+            val intent = Intent(this@MainActivity, PomodoroService::class.java).apply {
+                action = PomodoroService.ACTION_DISMISS_ALARM
             }
             startService(intent)
         }
@@ -128,19 +193,23 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun startVoiceRecognition() {
+            runOnUiThread { startNativeVoiceInternal() }
+        }
+
+        @JavascriptInterface
         fun requestPermissions() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(
-                        this@MainActivity,
-                        Manifest.permission.POST_NOTIFICATIONS
-                    ) != PackageManager.PERMISSION_GRANTED
-                ) {
-                    ActivityCompat.requestPermissions(
-                        this@MainActivity,
-                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                        101
-                    )
-                }
+            val perms = mutableListOf<String>()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                perms.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                perms.add(Manifest.permission.RECORD_AUDIO)
+            }
+            if (perms.isNotEmpty()) {
+                ActivityCompat.requestPermissions(this@MainActivity, perms.toTypedArray(), 101)
             }
         }
 
@@ -151,6 +220,22 @@ class MainActivity : AppCompatActivity() {
             }
             startActivity(intent)
         }
+
+        @JavascriptInterface
+        fun openOverlaySettings() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this@MainActivity)) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                startActivity(intent)
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        speechRecognizer?.destroy()
+        super.onDestroy()
     }
 
     @Deprecated("Deprecated in Java")
