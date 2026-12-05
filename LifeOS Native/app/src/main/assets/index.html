@@ -1056,16 +1056,10 @@ function defaultState() {
     goal: { name: '100 000 ₴', target: 100000 },
     tx: [],
     capitalHistory: [],
-    tasks: [
-      { id: uid(), title: 'Решить 30 задач по НМТ', skill: 'nmt', xp: 50, done: false, ts: Date.now() },
-      { id: uid(), title: 'Повторить 25 слов в Anki (English)', skill: 'english', xp: 25, done: false, ts: Date.now() },
-      { id: uid(), title: 'Турник + брусья (база)', skill: 'sport', xp: 50, done: false, ts: Date.now() }
-    ],
+    tasks: [],
     focusLogs: [],
     ideaCategories: JSON.parse(JSON.stringify(DEFAULT_IDEA_CATEGORIES)),
-    ideas: [
-      { id: uid(), text: 'Автоматизировать расчёт юнит-экономики', tag: 'Бизнес', ts: Date.now() }
-    ]
+    ideas: []
   };
 }
 
