@@ -98,7 +98,7 @@
     to { opacity: 1; }
   }
 
-  /* ================= FULLSCREEN STREAK OVERLAY ================= */
+  /* ================= FULLSCREEN STREAK OVERLAY (SMOOTH CLOSE) ================= */
   #streakOverlay {
     position: fixed;
     inset: 0;
@@ -112,24 +112,32 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.32s ease, visibility 0.32s ease;
+    will-change: opacity;
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
   }
   #streakOverlay.open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
   }
+  #streakOverlay.collapsing {
+    opacity: 0;
+    pointer-events: none;
+  }
   #streakHeroCard {
-    transform: scale(0.92) translateY(14px);
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+    transform: translate3d(0, 14px, 0) scale(0.94);
+    opacity: 0;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
   }
   #streakOverlay.open #streakHeroCard {
-    transform: scale(1) translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
   }
   #streakOverlay.collapsing #streakHeroCard {
-    transform: scale(0.32) translate(-120px, -290px);
+    transform: translate3d(0, -18px, 0) scale(0.9);
     opacity: 0;
-    transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+    transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease;
   }
 
   @keyframes flameSway {
@@ -149,6 +157,57 @@
   .flame-core { transform-origin: 50% 85%; animation: flameCorePulse 1.7s ease-in-out infinite; }
   .flame-spark-1 { animation: sparkFloat 1.9s ease-out infinite; }
   .flame-spark-2 { animation: sparkFloat 2.3s ease-out 0.8s infinite; }
+
+  /* ================= FULLSCREEN ALARM OVERLAY ================= */
+  #alarmOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.32) 0%, #080A0F 72%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 52px 24px 44px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.24s ease, visibility 0.24s ease;
+  }
+  #alarmOverlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  @keyframes alarmRingPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55); }
+    50% { transform: scale(1.06); box-shadow: 0 0 0 22px rgba(59, 130, 246, 0); }
+  }
+  .alarm-pulse-ring {
+    animation: alarmRingPulse 1.5s infinite cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ================= DISTRACTION BLOCKER MOTIVATION OVERLAY ================= */
+  #blockerOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: radial-gradient(circle at 50% 18%, rgba(239, 68, 68, 0.26) 0%, #080A0F 68%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 48px 22px 38px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+  }
+  #blockerOverlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
 
   /* ================= ONBOARDING OVERLAY ================= */
   #onboardingOverlay {
@@ -383,6 +442,65 @@
     </div>
 
     <button type="button" id="closeStreakOverlayBtn" class="btn-press w-full mt-5 py-3 rounded-2xl bg-white text-[#080A0F] text-xs font-extrabold">В поток</button>
+  </div>
+</div>
+
+<!-- ================= FULLSCREEN ALARM OVERLAY ("ПОМОДОРО ЗАВЕРШЁН") ================= -->
+<div id="alarmOverlay">
+  <div class="text-center mt-2">
+    <div class="text-[11px] font-mono tracking-[0.32em] text-blue uppercase">MONOLITH // СИГНАЛ</div>
+    <div id="alarmSkillLabel" class="text-xs font-bold text-white/55 mt-1.5">НМТ • Подготовка</div>
+  </div>
+
+  <div class="flex flex-col items-center text-center my-auto px-2">
+    <div class="alarm-pulse-ring w-24 h-24 rounded-full bg-blue/20 border border-blue/50 grid place-items-center mb-7">
+      <svg class="w-10 h-10 text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="12" cy="13" r="8"/>
+        <path d="M12 9v4l2.5 2.5"/>
+        <path d="M5 3 2 6"/>
+        <path d="m22 6-3-3"/>
+      </svg>
+    </div>
+    <div class="text-[32px] leading-tight font-extrabold tracking-tight uppercase">ПОМОДОРО<br>ЗАВЕРШЁН</div>
+    <div id="alarmXpEarned" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald/15 border border-emerald/35 text-emerald text-xs font-extrabold mt-4 tabnum">+50 XP ЗАЧИСЛЕНО</div>
+    <p class="text-xs text-white/55 max-w-[260px] mt-3 leading-relaxed">Сессия закрыта. Сделай глоток воды, разомни спину и решай, идёшь ли на следующий подход.</p>
+  </div>
+
+  <div class="w-full max-w-xs space-y-2.5">
+    <button type="button" id="dismissAlarmMainBtn" class="btn-press w-full py-4 rounded-2xl bg-white text-[#080A0F] text-sm font-extrabold shadow-2xl">Отключить будильник</button>
+  </div>
+</div>
+
+<!-- ================= DISTRACTION BLOCKER MOTIVATION OVERLAY ================= -->
+<div id="blockerOverlay">
+  <div class="text-center mt-1">
+    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red/15 border border-red/35 text-red text-[11px] font-extrabold tracking-wider uppercase">
+      <span>ЩИТ ФОКУСА АКТИВЕН</span>
+    </div>
+    <div id="blockerAppTitle" class="text-xs font-bold text-white/50 mt-2">Доступ к YouTube заблокирован</div>
+  </div>
+
+  <div class="w-full max-w-xs text-center my-auto">
+    <div class="w-16 h-16 rounded-3xl bg-red/15 border border-red/35 text-red grid place-items-center mx-auto mb-5">
+      <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <line x1="9" y1="9" x2="15" y2="15"/>
+        <line x1="15" y1="9" x2="9" y2="15"/>
+      </svg>
+    </div>
+
+    <h2 id="blockerQuoteTitle" class="text-2xl font-extrabold leading-snug tracking-tight">Дешёвый дофамин не построит твой капитал.</h2>
+    <p id="blockerQuoteSub" class="text-xs text-white/60 mt-2.5 leading-relaxed">Ты сам включил этот таймер. Дожми текущую сессию до конца — лента никуда не убежит.</p>
+
+    <div class="card-glass p-4 mt-6">
+      <div class="text-[10px] font-mono tracking-[0.22em] text-white/45 uppercase">ОСТАЛОСЬ ДО РАЗБЛОКИРОВКИ</div>
+      <div id="blockerCountdown" class="text-4xl font-extrabold text-blue tabnum mt-1">24:59</div>
+      <div id="blockerSessionSkill" class="text-[11px] font-bold text-white/65 mt-1">НМТ • Подготовка</div>
+    </div>
+  </div>
+
+  <div class="w-full max-w-xs">
+    <button type="button" id="blockerReturnBtn" class="btn-press w-full py-4 rounded-2xl bg-blue text-white text-sm font-extrabold shadow-xl">Вернуться в работу</button>
   </div>
 </div>
 
@@ -1031,10 +1149,12 @@ function buildFlameSVG(days, sizePx = 16) {
 }
 
 let streakAutoTimer = null;
+let streakClosing = false;
 function openStreakOverlay(autoCollapseMs = 0) {
   const stats = calculateXPStats();
   const st = getFlameStage(stats.streak);
   const ov = el('#streakOverlay');
+  streakClosing = false;
   ov.classList.remove('collapsing');
   el('#streakHeroFlame').innerHTML = buildFlameSVG(stats.streak, 88);
   el('#streakHeroGlow').style.background = `radial-gradient(circle, ${st.glow} 0%, transparent 70%)`;
@@ -1063,11 +1183,13 @@ function openStreakOverlay(autoCollapseMs = 0) {
 function closeStreakOverlay() {
   clearTimeout(streakAutoTimer);
   const ov = el('#streakOverlay');
-  if (!ov.classList.contains('open')) return;
+  if (!ov.classList.contains('open') || streakClosing) return;
+  streakClosing = true;
   ov.classList.add('collapsing');
   setTimeout(() => {
     ov.classList.remove('open', 'collapsing');
-  }, 400);
+    streakClosing = false;
+  }, 270);
 }
 
 el('#closeStreakOverlayBtn').addEventListener('click', closeStreakOverlay);
@@ -1078,6 +1200,99 @@ el('#streakBadgeBtn').addEventListener('click', () => {
   haptic(10);
   openStreakOverlay(0);
 });
+
+/* ================= FULLSCREEN ALARM & DISTRACTION BLOCKER ================= */
+const MOTIVATION_QUOTES = [
+  {
+    title: 'Дешёвый дофамин не построит твой капитал.',
+    sub: 'Ты сам включил этот таймер. Дожми текущую сессию до конца — лента никуда не убежит.'
+  },
+  {
+    title: 'Дисциплина — это выбор между тем, чего хочешь сейчас, и тем, чего хочешь больше всего.',
+    sub: 'Закрой шум, вернись в задачу. Каждый законченный подход двигает тебя вперёд.'
+  },
+  {
+    title: 'Пока остальные скроллят, ты строишь свой MONOLITH слой за слоем.',
+    sub: 'Не ломай серию ради пары минут пустого контента.'
+  },
+  {
+    title: 'Фокус — твоё главное конкурентное преимущество.',
+    sub: 'Осталось совсем немного. Доведи сессию до финального сигнала.'
+  }
+];
+
+let blockerTickId = null;
+function fmtSecMMSS(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const mStr = String(Math.floor(s / 60)).padStart(2, '0');
+  const sStr = String(s % 60).padStart(2, '0');
+  return `${mStr}:${sStr}`;
+}
+
+function openBlockerOverlay(appName, remSec) {
+  haptic([40, 40, 80]);
+  const q = MOTIVATION_QUOTES[Math.floor(Math.random() * MOTIVATION_QUOTES.length)];
+  el('#blockerAppTitle').textContent = `Доступ к ${appName || 'соцсетям'} заблокирован`;
+  el('#blockerQuoteTitle').textContent = q.title;
+  el('#blockerQuoteSub').textContent = q.sub;
+  const sk = currentSkillObj();
+  el('#blockerSessionSkill').textContent = sk.subtitle ? `${sk.name} • ${sk.subtitle}` : sk.name;
+
+  const initialRem = remSec > 0 ? remSec : Timer.remainingSec;
+  el('#blockerCountdown').textContent = fmtSecMMSS(initialRem);
+  el('#blockerOverlay').classList.add('open');
+
+  clearInterval(blockerTickId);
+  blockerTickId = setInterval(() => {
+    if (!Timer.running) {
+      closeBlockerOverlay();
+      return;
+    }
+    const left = Timer.endTime
+      ? Math.max(0, Math.round((Timer.endTime - Date.now()) / 1000))
+      : Timer.remainingSec;
+    el('#blockerCountdown').textContent = fmtSecMMSS(left);
+    if (left <= 0) closeBlockerOverlay();
+  }, 500);
+}
+
+function closeBlockerOverlay() {
+  clearInterval(blockerTickId);
+  el('#blockerOverlay').classList.remove('open');
+}
+
+el('#blockerReturnBtn').addEventListener('click', () => {
+  haptic(10);
+  closeBlockerOverlay();
+  switchTab('viewFocus', false);
+});
+
+window.onAppBlocked = function(appName, remSec) {
+  openBlockerOverlay(appName, remSec);
+};
+
+function openAlarmOverlay(sessionTitle, xpEarned = null) {
+  closeBlockerOverlay();
+  const sk = currentSkillObj();
+  el('#alarmSkillLabel').textContent = sessionTitle || (sk.subtitle ? `${sk.name} • ${sk.subtitle}` : sk.name);
+  const xpVal = xpEarned !== null ? xpEarned : Math.max(1, Math.round(Timer.startedDurationMin)) * 2;
+  el('#alarmXpEarned').textContent = `+${xpVal} XP ЗАЧИСЛЕНО`;
+  el('#alarmOverlay').classList.add('open');
+}
+
+function dismissFullScreenAlarm() {
+  haptic(15);
+  el('#alarmOverlay').classList.remove('open');
+  if (window.AndroidNative && window.AndroidNative.dismissAlarm) {
+    window.AndroidNative.dismissAlarm();
+  }
+}
+
+el('#dismissAlarmMainBtn').addEventListener('click', dismissFullScreenAlarm);
+
+window.onNativeAlarmRinging = function(sessionTitle) {
+  openAlarmOverlay(sessionTitle);
+};
 
 /* ================= SPLASH SCREEN HIDE ================= */
 setTimeout(() => {
@@ -1583,7 +1798,7 @@ function startTimerInterval() {
     const left = Math.max(0, Math.round((Timer.endTime - Date.now()) / 1000));
     Timer.remainingSec = left;
     if (left <= 0) {
-      completeFocusSession(Math.max(1, Math.round(Timer.startedDurationMin)));
+      completeFocusSession(Math.max(1, Math.round(Timer.startedDurationMin)), true);
     } else {
       updateTimerUI();
     }
@@ -1613,6 +1828,7 @@ function toggleTimer() {
     Timer.running = false;
     Timer.endTime = null;
     updateShadeBadge(false, true);
+    closeBlockerOverlay();
     if (window.AndroidNative) window.AndroidNative.pausePomodoro();
   } else {
     const fullSec = Math.round(Timer.durationMin * 60);
@@ -1641,6 +1857,7 @@ function resetTimer() {
   Timer.remainingSec = Math.round(Timer.durationMin * 60);
   Timer.startedDurationMin = Timer.durationMin;
   updateShadeBadge(false, false);
+  closeBlockerOverlay();
   if (window.AndroidNative) window.AndroidNative.stopPomodoro();
   syncWhiteNoisePlayback();
   saveTimerState(); updateTimerUI();
@@ -1650,25 +1867,29 @@ function finishFocusSessionEarly() {
   if (Timer.running && Timer.endTime) Timer.remainingSec = Math.max(0, Math.round((Timer.endTime - Date.now()) / 1000));
   const elapsedMin = Math.floor((Math.round(Timer.startedDurationMin * 60) - Timer.remainingSec) / 60);
   if (elapsedMin < 1) { showToast('Подожди хотя бы 1 минуту'); return; }
-  completeFocusSession(elapsedMin);
+  completeFocusSession(elapsedMin, false);
 }
 
-function completeFocusSession(minsEarned) {
+function completeFocusSession(minsEarned, showAlarm = true) {
   clearInterval(Timer.intervalId);
   Timer.running = false;
   Timer.endTime = null;
   const xp = minsEarned * 2;
   const sk = currentSkillObj();
+  const titleStr = sk.subtitle ? `${sk.name} • ${sk.subtitle}` : sk.name;
   S.focusLogs.unshift({ id: uid(), ts: Date.now(), minutes: minsEarned, skill: sk.id, xp });
   Timer.remainingSec = Math.round(Timer.durationMin * 60);
   Timer.startedDurationMin = Timer.durationMin;
   haptic([100, 60, 120]);
   updateShadeBadge(false, false);
+  closeBlockerOverlay();
   syncWhiteNoisePlayback();
   saveState(); saveTimerState(); renderFocus();
-  showToast(`Помодоро завершён: +${xp} XP`, () => {
-    if (window.AndroidNative && window.AndroidNative.dismissAlarm) window.AndroidNative.dismissAlarm();
-  });
+  if (showAlarm) {
+    openAlarmOverlay(titleStr, xp);
+  } else {
+    showToast(`Зачёт: +${xp} XP`);
+  }
 }
 
 function updateTimerUI() {
@@ -1709,7 +1930,7 @@ function updateTimerUI() {
 
 window.onNativeTimerTick = function(sec, tot, running, finished) {
   if (finished) {
-    completeFocusSession(Math.max(1, Math.round(tot / 60)));
+    completeFocusSession(Math.max(1, Math.round(tot / 60)), true);
     return;
   }
   Timer.remainingSec = sec;
@@ -1722,6 +1943,7 @@ window.onNativeTimerTick = function(sec, tot, running, finished) {
   } else {
     clearInterval(Timer.intervalId);
     Timer.endTime = null;
+    closeBlockerOverlay();
     updateShadeBadge(false, sec < tot && sec > 0);
   }
   saveTimerState();
