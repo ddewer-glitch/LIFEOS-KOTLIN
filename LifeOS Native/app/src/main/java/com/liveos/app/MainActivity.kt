@@ -2,11 +2,8 @@ package com.lifeos.app
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -16,10 +13,11 @@ import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
 
@@ -27,45 +25,115 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Тёмный системный статус-бар и навигация без белых вспышек
-        window.statusBarColor = Color.parseColor("#111110")
-        window.navigationBarColor = Color.parseColor("#111110")
-
-        webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#111110"))
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = true
-                databaseEnabled = true
-                allowFileAccess = true
-                cacheMode = WebSettings.LOAD_DEFAULT
-                mediaPlaybackRequiresUserGesture = false
-            }
-            webViewClient = WebViewClient()
-            webChromeClient = WebChromeClient()
-            addJavascriptInterface(MonolithBridge(this@MainActivity), "MonolithNative")
+        val prefs = getSharedPreferences("monolith_prefs", MODE_PRIVATE)
+        if (prefs.getBoolean("secure_screen", true)) {
+            window.setFlags(
+                WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE
+            )
         }
 
+        webView = WebView(this)
         setContentView(webView)
+
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            allowFileAccess = true
+            cacheMode = WebSettings.LOAD_DEFAULT
+            mediaPlaybackRequiresUserGesture = false
+        }
+
+        webView.webViewClient = WebViewClient()
+        webView.webChromeClient = WebChromeClient()
+        webView.addJavascriptInterface(NativeBridge(), "AndroidNative")
+
+        PomodoroService.tickListener = { sec, tot, running, finished ->
+            runOnUiThread {
+                webView.evaluateJavascript(
+                    "if(window.onNativeTimerTick) window.onNativeTimerTick($sec, $tot, $running, $finished);",
+                    null
+                )
+            }
+        }
+
         webView.loadUrl("file:///android_asset/index.html")
     }
 
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            super.onBackPressed()
-        }
-    }
-
-    inner class MonolithBridge(private val context: Context) {
+    inner class NativeBridge {
 
         @JavascriptInterface
-        fun requestNotificationPermission() {
+        fun startPomodoro(remSec: Int, totSec: Int, title: String) {
+            val intent = Intent(this@MainActivity, PomodoroService::class.java).apply {
+                action = PomodoroService.ACTION_START
+                putExtra(PomodoroService.EXTRA_REM_SEC, remSec)
+                putExtra(PomodoroService.EXTRA_TOT_SEC, totSec)
+                putExtra(PomodoroService.EXTRA_TITLE, title)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent)
+            } else {
+                startService(intent)
+            }
+        }
+
+        @JavascriptInterface
+        fun pausePomodoro() {
+            val intent = Intent(this@MainActivity, PomodoroService::class.java).apply {
+                action = PomodoroService.ACTION_PAUSE
+            }
+            startService(intent)
+        }
+
+        @JavascriptInterface
+        fun stopPomodoro() {
+            val intent = Intent(this@MainActivity, PomodoroService::class.java).apply {
+                action = PomodoroService.ACTION_STOP
+            }
+            startService(intent)
+        }
+
+        @JavascriptInterface
+        fun setWhiteNoise(enabled: Boolean) {
+            val intent = Intent(this@MainActivity, PomodoroService::class.java).apply {
+                action = PomodoroService.ACTION_NOISE
+                putExtra(PomodoroService.EXTRA_NOISE, enabled)
+            }
+            startService(intent)
+        }
+
+        @JavascriptInterface
+        fun setBlockedPackages(csv: String) {
+            val intent = Intent(this@MainActivity, PomodoroService::class.java).apply {
+                action = PomodoroService.ACTION_BLOCK_LIST
+                putExtra(PomodoroService.EXTRA_PACKAGES, csv)
+            }
+            startService(intent)
+        }
+
+        @JavascriptInterface
+        fun setSecureScreen(enabled: Boolean) {
+            getSharedPreferences("monolith_prefs", MODE_PRIVATE)
+                .edit()
+                .putBoolean("secure_screen", enabled)
+                .apply()
+            runOnUiThread {
+                if (enabled) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun requestPermissions() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
-                    != PackageManager.PERMISSION_GRANTED
+                if (ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED
                 ) {
                     ActivityCompat.requestPermissions(
                         this@MainActivity,
@@ -77,53 +145,20 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun openUsageAccessSettings() {
+        fun openUsageStatsSettings() {
             val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            context.startActivity(intent)
+            startActivity(intent)
         }
+    }
 
-        @JavascriptInterface
-        fun setSecureScreen(enabled: Boolean) {
-            runOnUiThread {
-                if (enabled) {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                } else {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                }
-            }
-        }
-
-        @JavascriptInterface
-        fun startPomodoro(minutes: Int, whiteNoise: Boolean) {
-            val intent = Intent(context, PomodoroService::class.java).apply {
-                action = "ACTION_START"
-                putExtra("MINUTES", minutes)
-                putExtra("WHITE_NOISE", whiteNoise)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
-            }
-        }
-
-        @JavascriptInterface
-        fun stopPomodoro() {
-            val intent = Intent(context, PomodoroService::class.java).apply {
-                action = "ACTION_STOP"
-            }
-            context.startService(intent)
-        }
-
-        @JavascriptInterface
-        fun toggleWhiteNoise(enabled: Boolean) {
-            val intent = Intent(context, PomodoroService::class.java).apply {
-                action = "ACTION_NOISE"
-                putExtra("WHITE_NOISE", enabled)
-            }
-            context.startService(intent)
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            moveTaskToBack(true)
         }
     }
 }
