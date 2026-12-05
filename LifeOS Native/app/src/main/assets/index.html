@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080A0F">
-<title>LifeOS</title>
+<title>MONOLITH</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
   tailwind.config = {
@@ -16,7 +16,8 @@
           violet: '#8B5CF6',
           amber: '#F59E0B',
           red: '#EF4444',
-          cyan: '#06B6D4'
+          cyan: '#06B6D4',
+          terra: '#C4472B'
         }
       }
     }
@@ -52,15 +53,71 @@
   }
   .tabnum { font-variant-numeric: tabular-nums; }
 
-  /* GPU-Accelerated Ambient Glow (zero filter:blur lag) */
+  /* ================= MONOLITH SPLASH SCREEN (1.3s) ================= */
+  #monolithSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #080A0F;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+  #monolithSplash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .m-layer {
+    opacity: 0;
+    transform: translateY(-10px);
+    animation: mLayerIn 0.22s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+  }
+  @keyframes mLayerIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .m-cap {
+    opacity: 0;
+    transform: translateY(-18px);
+    animation: mCapIn 0.26s cubic-bezier(0.2, 0.95, 0.25, 1) 0.52s forwards;
+  }
+  @keyframes mCapIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .m-brand {
+    opacity: 0;
+    margin-top: 26px;
+    text-align: center;
+    animation: mBrandIn 0.3s ease 0.72s forwards;
+  }
+  @keyframes mBrandIn {
+    to { opacity: 1; }
+  }
+
+  /* ================= ONBOARDING OVERLAY ================= */
+  #onboardingOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: #080A0F;
+    display: none;
+    flex-direction: column;
+    padding: 28px 20px 32px;
+    overflow-y: auto;
+  }
+  #onboardingOverlay.open { display: flex; }
+
+  /* GPU-Accelerated Ambient Glow */
   .ambient-bg {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 0;
     background:
-      radial-gradient(circle at 50% -10%, rgba(59, 130, 246, 0.24) 0%, rgba(59, 130, 246, 0) 58%),
-      radial-gradient(circle at 95% 88%, rgba(139, 92, 246, 0.14) 0%, rgba(139, 92, 246, 0) 48%);
+      radial-gradient(circle at 50% -10%, rgba(196, 71, 43, 0.22) 0%, rgba(196, 71, 43, 0) 58%),
+      radial-gradient(circle at 95% 88%, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0) 48%);
     transform: translateZ(0);
     will-change: opacity;
     transition: opacity 0.35s ease;
@@ -76,7 +133,6 @@
       radial-gradient(circle at 95% 88%, rgba(236, 72, 153, 0.14) 0%, rgba(236, 72, 153, 0) 48%);
   }
 
-  /* Smooth Tab Switch Transition */
   .tab-view {
     animation: tabFadeIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     transform: translateZ(0);
@@ -86,7 +142,6 @@
     to   { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
-  /* Lightweight Hardware-Accelerated Glass Surfaces */
   .card-glass {
     background: linear-gradient(160deg, rgba(26, 32, 44, 0.92) 0%, rgba(17, 21, 30, 0.96) 100%);
     border: 1px solid rgba(255, 255, 255, 0.09);
@@ -102,23 +157,19 @@
     overflow: hidden;
   }
   body.in-flow .card-timer {
-    border-color: rgba(59, 130, 246, 0.55);
+    border-color: rgba(196, 71, 43, 0.65);
   }
 
   .btn-press {
     transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.14s ease;
   }
-  .btn-press:active {
-    transform: scale(0.95);
-  }
+  .btn-press:active { transform: scale(0.95); }
 
-  /* Privacy Blur */
   body.privacy-active .privacy-blur {
     filter: blur(8px);
     opacity: 0.6;
   }
 
-  /* Floating Omni-Bar */
   .omni-bar {
     position: fixed;
     left: 14px;
@@ -135,7 +186,6 @@
     transform: translateZ(0);
   }
 
-  /* Floating Bottom Navigation Bar */
   .bottom-nav {
     position: fixed;
     left: 14px;
@@ -171,15 +221,12 @@
     touch-action: manipulation;
     transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
   }
-  .nav-btn:active {
-    transform: scale(0.95);
-  }
+  .nav-btn:active { transform: scale(0.95); }
   .nav-btn[aria-selected="true"] {
     background: rgba(255, 255, 255, 0.12);
     color: #FFFFFF;
   }
 
-  /* Modals */
   .modal-wrap {
     position: fixed;
     inset: 0;
@@ -190,9 +237,7 @@
     justify-content: center;
     padding: 12px;
   }
-  .modal-wrap.open {
-    display: flex;
-  }
+  .modal-wrap.open { display: flex; }
   .modal-sheet {
     width: 100%;
     max-width: 448px;
@@ -221,24 +266,61 @@
     font-weight: 600;
     outline: none;
   }
-  .inp:focus { border-color: #3B82F6; background: rgba(255, 255, 255, 0.09); }
+  .inp:focus { border-color: #C4472B; background: rgba(255, 255, 255, 0.09); }
 
   @keyframes pulseDot {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.45; transform: scale(0.82); }
   }
   .pulse-live { animation: pulseDot 1.6s infinite ease-in-out; }
-
-  .mic-active {
-    background: #EF4444 !important;
-    color: #FFFFFF !important;
-  }
-
+  .mic-active { background: #EF4444 !important; color: #FFFFFF !important; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 </style>
 </head>
 <body data-tab="viewFocus">
+
+<!-- ================= MONOLITH SPLASH SCREEN (1.3s) ================= -->
+<div id="monolithSplash">
+  <svg width="68" height="166" viewBox="0 0 68 166" style="overflow:visible" id="monolithSvg"></svg>
+  <div class="m-brand">
+    <div style="font-size:14px;font-weight:700;letter-spacing:0.42em;padding-left:0.42em;color:#EDE8DF;">MONOLITH</div>
+    <div style="margin-top:8px;font-family:ui-monospace,monospace;font-size:11px;letter-spacing:0.08em;color:#9A948A;">built layer by layer</div>
+  </div>
+</div>
+
+<!-- ================= ONBOARDING & PRIVACY (FIRST RUN) ================= -->
+<div id="onboardingOverlay">
+  <div class="text-[11px] font-mono tracking-widest text-terra uppercase mb-2">MONOLITH // СИСТЕМА</div>
+  <h1 class="text-2xl font-extrabold leading-tight mb-2">Фокус, дисциплина и капитал без компромиссов.</h1>
+  <p class="text-xs text-white/60 leading-relaxed mb-5">100% офлайн-архитектура. Все данные хранятся только в локальной памяти твоего устройства — без серверов, аккаунтов и телеметрии.</p>
+
+  <div class="card-glass p-4 mb-3 flex items-center justify-between gap-3">
+    <div>
+      <div class="text-sm font-extrabold">Защита экрана от шпионажа</div>
+      <div class="text-[11px] text-white/55 mt-0.5">Блокировка скриншотов и скрытие превью в недавних.</div>
+    </div>
+    <input type="checkbox" id="obSecureChk" checked class="w-5 h-5 accent-[#C4472B]">
+  </div>
+
+  <div class="card-glass p-4 mb-3 flex items-center justify-between gap-3">
+    <div>
+      <div class="text-sm font-extrabold">Фоновый Помодоро и Будильник</div>
+      <div class="text-[11px] text-white/55 mt-0.5">Разреши уведомления для работы таймера и белого шума в фоне.</div>
+    </div>
+    <button type="button" id="obNotifBtn" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 text-xs font-extrabold shrink-0">Разрешить</button>
+  </div>
+
+  <div class="card-glass p-4 mb-6 flex items-center justify-between gap-3">
+    <div>
+      <div class="text-sm font-extrabold">Блокировщик отвлечений</div>
+      <div class="text-[11px] text-white/55 mt-0.5">Доступ к статистике использования для блокировки соцсетей в фокусе.</div>
+    </div>
+    <button type="button" id="obUsageBtn" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 text-xs font-extrabold shrink-0">Настроить</button>
+  </div>
+
+  <button type="button" id="obFinishBtn" class="btn-press w-full py-4 rounded-2xl bg-terra text-white font-extrabold text-sm mt-auto">Запустить MONOLITH</button>
+</div>
 
 <div class="ambient-bg"></div>
 
@@ -256,12 +338,12 @@
   <section id="viewFocus" class="tab-view px-4 pt-7 pb-52">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-blue">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-terra">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="14" height="3"/><rect x="5" y="10" width="14" height="2.5" opacity="0.75"/><rect x="5" y="15" width="14" height="2.5" opacity="0.55"/><rect x="5" y="20" width="14" height="2" opacity="0.35"/></svg>
         </div>
         <div>
-          <span class="font-extrabold text-[17px] tracking-tight block leading-none">LifeOS</span>
-          <span id="streakBadge" class="text-[10px] font-bold text-amber">🔥 1 дн. серия</span>
+          <span class="font-extrabold text-[15px] tracking-[0.22em] block leading-none">MONOLITH</span>
+          <span id="streakBadge" class="text-[10px] font-bold text-amber mt-0.5 block">🔥 1 дн. серия</span>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -273,13 +355,13 @@
     </div>
 
     <div class="mt-5">
-      <div id="focusDate" class="text-xs font-semibold text-white/55">Пт, 4 Декабря</div>
-      <div id="focusClock" class="text-[50px] leading-none font-extrabold tracking-tight tabnum mt-1">11:55</div>
+      <div id="focusDate" class="text-xs font-semibold text-white/55">Сб, 5 Декабря</div>
+      <div id="focusClock" class="text-[50px] leading-none font-extrabold tracking-tight tabnum mt-1">08:34</div>
       <div class="flex items-center justify-between mt-2.5">
         <div class="flex items-center gap-2">
-          <span id="flowStatusDot" class="w-2 h-2 rounded-full bg-blue"></span>
+          <span id="flowStatusDot" class="w-2 h-2 rounded-full bg-terra"></span>
           <span id="flowStatusLabel" class="text-xs font-semibold text-white/80">Поток · Сегодня</span>
-          <span id="focusTodayMinutes" class="text-xs font-bold text-blue tabnum">· 0 мин</span>
+          <span id="focusTodayMinutes" class="text-xs font-bold text-terra tabnum">· 0 мин</span>
         </div>
         <span id="shadeStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60">🔔 Шторка: готова</span>
       </div>
@@ -288,12 +370,12 @@
     <!-- Pomodoro Timer Card -->
     <div class="card-timer p-5 mt-4">
       <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mb-4">
-        <div id="timerLinearProgress" class="h-full bg-blue transition-all duration-300" style="width: 100%"></div>
+        <div id="timerLinearProgress" class="h-full bg-terra transition-all duration-300" style="width: 100%"></div>
       </div>
 
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="timerDot" class="w-2.5 h-2.5 rounded-full bg-blue shrink-0"></span>
+          <span id="timerDot" class="w-2.5 h-2.5 rounded-full bg-terra shrink-0"></span>
           <span class="text-xs font-bold text-white/90 truncate">Фокус-сессия</span>
         </div>
         <div class="flex items-center gap-1 shrink-0 bg-black/35 p-1 rounded-xl border border-white/[0.06]">
@@ -307,11 +389,17 @@
       <div class="flex items-center justify-between gap-2 mt-4">
         <div class="min-w-0 flex-1">
           <div id="timerDisplay" class="text-[48px] leading-none font-extrabold tracking-tight tabnum">25:00</div>
-          <button type="button" id="cycleFocusSkillBtn" class="btn-press inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/10">
-            <span id="focusSkillDot" class="w-2 h-2 rounded-full bg-blue"></span>
-            <span id="focusSkillLabel" class="text-xs font-bold text-white/95 truncate">НМТ • Подготовка</span>
-            <span class="text-white/50 text-xs font-bold">›</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-1.5 mt-3">
+            <button type="button" id="cycleFocusSkillBtn" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/10">
+              <span id="focusSkillDot" class="w-2 h-2 rounded-full bg-blue"></span>
+              <span id="focusSkillLabel" class="text-xs font-bold text-white/95 truncate">НМТ • Подготовка</span>
+              <span class="text-white/50 text-xs font-bold">›</span>
+            </button>
+            <button type="button" id="toggleWhiteNoiseBtn" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold text-white/70">
+              <span id="noiseIcon">🌊</span>
+              <span id="noiseLabel">Шум: выкл</span>
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -344,7 +432,7 @@
     <!-- Level & XP Card -->
     <div class="card-glass p-4 mt-5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0 flex-1">
-        <div class="w-11 h-11 rounded-2xl bg-blue/15 border border-blue/35 text-blue grid place-items-center font-extrabold text-base tabnum shrink-0" id="lvlBadgeNum">1</div>
+        <div class="w-11 h-11 rounded-2xl bg-terra/15 border border-terra/35 text-terra grid place-items-center font-extrabold text-base tabnum shrink-0" id="lvlBadgeNum">1</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
@@ -354,7 +442,7 @@
             <span id="xpProgressText" class="text-[11px] font-bold text-white/60 tabnum">0 / 500 XP</span>
           </div>
           <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
-            <div id="xpBar" class="h-full bg-gradient-to-r from-blue to-cyan rounded-full transition-all duration-300" style="width: 10%"></div>
+            <div id="xpBar" class="h-full bg-gradient-to-r from-terra to-amber rounded-full transition-all duration-300" style="width: 10%"></div>
           </div>
         </div>
       </div>
@@ -364,80 +452,94 @@
 
 
   <!-- =====================================================================
-       TAB 2: КАПИТАЛ & УЧЁТ
+       TAB 2: КАПИТАЛ & УЧЁТ (С ЖЕЛЕЗНОЙ ПРИВАТНОСТЬЮ)
        ===================================================================== -->
   <section id="viewCapital" class="tab-view hidden px-4 pt-7 pb-52">
-    <div class="flex items-center justify-between">
-      <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-emerald">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="refreshRatesBtn" class="btn-press px-3 py-1.5 rounded-full card-glass text-[11px] font-bold text-white/90 flex items-center gap-1.5">
-          <span id="rateStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald"></span>
-          <span id="ratesBadge" class="tabnum">€ 49.35 · $ 45.02</span>
-        </button>
-        <button type="button" id="openFinanceStatsBtn" class="btn-press w-9 h-9 rounded-full card-glass grid place-items-center text-white/90" aria-label="Аналитика">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        </button>
-        <button type="button" id="toggleHideBalance" class="btn-press w-9 h-9 rounded-full card-glass grid place-items-center text-white/90" aria-label="Скрыть">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div>
+    <!-- PIN Lock Screen для раздела Капитал (если включён PIN) -->
+    <div id="capitalPinGate" class="hidden card-glass p-6 mt-6 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-emerald/15 text-emerald grid place-items-center mx-auto mb-3 text-xl">🔒</div>
+      <h2 class="text-lg font-extrabold">Раздел защищён PIN-кодом</h2>
+      <p class="text-xs text-white/55 mt-1 mb-4">Введи 4-значный код для доступа к балансу</p>
+      <input id="pinGateInput" type="password" inputmode="numeric" maxlength="4" class="inp text-center text-2xl tracking-[0.5em] max-w-[180px] mx-auto mb-3" placeholder="••••">
+      <button type="button" id="pinGateUnlockBtn" class="btn-press w-full max-w-[180px] py-3 rounded-xl bg-emerald text-[#041F17] text-xs font-extrabold">Разблокировать</button>
     </div>
 
-    <div class="mt-5">
-      <div class="text-xs font-semibold text-white/55">Чистый капитал</div>
-      <div id="totalCapitalDisplay" class="privacy-blur text-[44px] leading-none font-extrabold tracking-tight tabnum mt-1.5">29 947 ₴</div>
-      <div class="flex items-center gap-2 mt-2">
-        <span id="capitalTrendBadge" class="privacy-blur text-xs font-bold text-emerald tabnum">↑ +0.0% за неделю</span>
-        <span id="ratesUpdatedTime" class="text-[11px] font-medium text-white/45">· НБУ</span>
-      </div>
-    </div>
-
-    <div class="mt-3 h-24 w-full relative privacy-blur" id="sparklineBox"></div>
-
-    <div class="grid grid-cols-[1fr_1fr_1fr_48px] gap-2 mt-3">
-      <button type="button" id="tileUahBtn" class="btn-press card-glass rounded-2xl p-3 text-left">
-        <div class="text-sm font-extrabold text-emerald">₴</div>
-        <div id="tileUahVal" class="privacy-blur text-[15px] font-extrabold tabnum mt-1.5 truncate">25 054</div>
-        <div class="text-[10px] font-bold text-white/45">UAH</div>
-      </button>
-
-      <button type="button" data-edit-wallet="eur" class="btn-press card-glass rounded-2xl p-3 text-left">
-        <div class="text-sm font-extrabold text-blue">€</div>
-        <div id="tileEurVal" class="privacy-blur text-[15px] font-extrabold tabnum mt-1.5 truncate">100</div>
-        <div class="text-[10px] font-bold text-white/45">EUR</div>
-      </button>
-
-      <button type="button" data-edit-wallet="usd" class="btn-press card-glass rounded-2xl p-3 text-left">
-        <div class="text-sm font-extrabold text-amber">$</div>
-        <div id="tileUsdVal" class="privacy-blur text-[15px] font-extrabold tabnum mt-1.5 truncate">21</div>
-        <div class="text-[10px] font-bold text-white/45">USD</div>
-      </button>
-
-      <button type="button" id="openAddTxModal" class="btn-press card-glass rounded-2xl grid place-items-center text-white text-2xl font-light" aria-label="Новая операция">+</button>
-    </div>
-
-    <div id="editGoalCardBtn" class="btn-press card-glass p-4 mt-4 cursor-pointer">
+    <div id="capitalMainContent">
       <div class="flex items-center justify-between">
-        <span id="goalNameDisplay" class="text-[13px] font-extrabold truncate">Цель: 100 000 ₴</span>
-        <span id="goalPctDisplay" class="text-[13px] font-extrabold text-emerald tabnum ml-2">29.9%</span>
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-emerald">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-1 rounded-lg bg-emerald/10 text-emerald border border-emerald/25">LOCAL // SECURE</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="refreshRatesBtn" class="btn-press px-3 py-1.5 rounded-full card-glass text-[11px] font-bold text-white/90 flex items-center gap-1.5">
+            <span id="rateStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald"></span>
+            <span id="ratesBadge" class="tabnum">€ 49.35 · $ 45.02</span>
+          </button>
+          <button type="button" id="openFinanceStatsBtn" class="btn-press w-9 h-9 rounded-full card-glass grid place-items-center text-white/90" aria-label="Аналитика">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </button>
+          <button type="button" id="toggleHideBalance" class="btn-press w-9 h-9 rounded-full card-glass grid place-items-center text-white/90" aria-label="Скрыть">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
-        <div id="goalLinearBar" class="h-full bg-gradient-to-r from-emerald to-cyan rounded-full transition-all duration-300" style="width: 30%"></div>
-      </div>
-      <div class="flex items-center justify-between mt-1.5">
-        <span id="goalNumbersDisplay" class="privacy-blur text-[11px] font-semibold text-white/55 tabnum">29 947 / 100 000 ₴</span>
-        <span id="goalForecastText" class="text-[10px] font-bold text-emerald">Изменить ›</span>
-      </div>
-    </div>
 
-    <div class="mt-5">
-      <div class="flex items-center justify-between mb-2.5">
-        <h2 class="text-[15px] font-extrabold">Последние операции</h2>
-        <button type="button" id="toggleAllTxBtn" class="text-xs font-bold text-white/60">Все →</button>
+      <div class="mt-5">
+        <div class="text-xs font-semibold text-white/55">Чистый капитал</div>
+        <div id="totalCapitalDisplay" class="privacy-blur text-[44px] leading-none font-extrabold tracking-tight tabnum mt-1.5">29 947 ₴</div>
+        <div class="flex items-center gap-2 mt-2">
+          <span id="capitalTrendBadge" class="privacy-blur text-xs font-bold text-emerald tabnum">↑ +0.0% за неделю</span>
+          <span id="ratesUpdatedTime" class="text-[11px] font-medium text-white/45">· НБУ</span>
+        </div>
       </div>
-      <div id="txList" class="space-y-2"></div>
+
+      <div class="mt-3 h-24 w-full relative privacy-blur" id="sparklineBox"></div>
+
+      <div class="grid grid-cols-[1fr_1fr_1fr_48px] gap-2 mt-3">
+        <button type="button" id="tileUahBtn" class="btn-press card-glass rounded-2xl p-3 text-left">
+          <div class="text-sm font-extrabold text-emerald">₴</div>
+          <div id="tileUahVal" class="privacy-blur text-[15px] font-extrabold tabnum mt-1.5 truncate">25 054</div>
+          <div class="text-[10px] font-bold text-white/45">UAH</div>
+        </button>
+
+        <button type="button" data-edit-wallet="eur" class="btn-press card-glass rounded-2xl p-3 text-left">
+          <div class="text-sm font-extrabold text-blue">€</div>
+          <div id="tileEurVal" class="privacy-blur text-[15px] font-extrabold tabnum mt-1.5 truncate">100</div>
+          <div class="text-[10px] font-bold text-white/45">EUR</div>
+        </button>
+
+        <button type="button" data-edit-wallet="usd" class="btn-press card-glass rounded-2xl p-3 text-left">
+          <div class="text-sm font-extrabold text-amber">$</div>
+          <div id="tileUsdVal" class="privacy-blur text-[15px] font-extrabold tabnum mt-1.5 truncate">21</div>
+          <div class="text-[10px] font-bold text-white/45">USD</div>
+        </button>
+
+        <button type="button" id="openAddTxModal" class="btn-press card-glass rounded-2xl grid place-items-center text-white text-2xl font-light" aria-label="Новая операция">+</button>
+      </div>
+
+      <div id="editGoalCardBtn" class="btn-press card-glass p-4 mt-4 cursor-pointer">
+        <div class="flex items-center justify-between">
+          <span id="goalNameDisplay" class="text-[13px] font-extrabold truncate">Цель: 100 000 ₴</span>
+          <span id="goalPctDisplay" class="text-[13px] font-extrabold text-emerald tabnum ml-2">29.9%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
+          <div id="goalLinearBar" class="h-full bg-gradient-to-r from-emerald to-cyan rounded-full transition-all duration-300" style="width: 30%"></div>
+        </div>
+        <div class="flex items-center justify-between mt-1.5">
+          <span id="goalNumbersDisplay" class="privacy-blur text-[11px] font-semibold text-white/55 tabnum">29 947 / 100 000 ₴</span>
+          <span id="goalForecastText" class="text-[10px] font-bold text-emerald">Изменить ›</span>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-[15px] font-extrabold">Последние операции</h2>
+          <button type="button" id="toggleAllTxBtn" class="text-xs font-bold text-white/60">Все →</button>
+        </div>
+        <div id="txList" class="space-y-2"></div>
+      </div>
     </div>
   </section>
 
@@ -606,10 +708,10 @@
     <div class="flex flex-wrap gap-1.5 mb-3" id="tmSkillChips"></div>
     <div class="flex gap-1.5 mb-4" id="tmXpChips">
       <button type="button" data-xp="25" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold">+25 XP</button>
-      <button type="button" data-xp="50" class="px-3 py-1.5 rounded-full bg-blue text-white text-xs font-bold">+50 XP</button>
+      <button type="button" data-xp="50" class="px-3 py-1.5 rounded-full bg-terra text-white text-xs font-bold">+50 XP</button>
       <button type="button" data-xp="100" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold">+100 XP</button>
     </div>
-    <button type="button" id="saveTmBtn" class="btn-press w-full py-3.5 rounded-2xl bg-blue text-white text-xs font-extrabold">Сохранить задачу</button>
+    <button type="button" id="saveTmBtn" class="btn-press w-full py-3.5 rounded-2xl bg-terra text-white text-xs font-extrabold">Сохранить задачу</button>
   </div>
 </div>
 
@@ -650,7 +752,7 @@
     </div>
     <div class="grid grid-cols-3 gap-2 text-center mb-4">
       <div class="p-3 rounded-2xl bg-white/[0.05]">
-        <div id="wrFocusHrs" class="text-base font-extrabold text-blue tabnum">0 ч</div>
+        <div id="wrFocusHrs" class="text-base font-extrabold text-terra tabnum">0 ч</div>
         <div class="text-[10px] font-semibold text-white/55 mt-0.5">Фокус</div>
       </div>
       <div class="p-3 rounded-2xl bg-white/[0.05]">
@@ -674,16 +776,45 @@
 <div id="settingsModal" class="modal-wrap">
   <div class="modal-sheet">
     <div class="flex items-center justify-between mb-3">
-      <h3 class="text-base font-extrabold">Настройки</h3>
+      <h3 class="text-base font-extrabold">Настройки MONOLITH</h3>
       <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
     </div>
+
+    <!-- Блокировщик отвлекающих приложений -->
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-extrabold">Шторка уведомлений (Помодоро)</span>
+        <span class="text-xs font-extrabold">Блокировщик отвлечений (в фокусе)</span>
+        <button type="button" id="grantUsageStatsBtn" class="text-[11px] font-extrabold text-terra">Доступ</button>
+      </div>
+      <p class="text-[11px] text-white/55 mb-2.5">Во время активного таймера Помодоро эти приложения будут мгновенно сворачиваться:</p>
+      <div class="flex flex-wrap gap-1.5" id="blockerAppChips"></div>
+    </div>
+
+    <!-- Приватность и PIN -->
+    <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-extrabold">Приватность и защита</span>
+      </div>
+      <label class="flex items-center justify-between py-1.5 text-xs text-white/85">
+        <span>Запрет скриншотов (FLAG_SECURE)</span>
+        <input type="checkbox" id="setSecureScreenChk" checked class="w-4 h-4 accent-[#C4472B]">
+      </label>
+      <div class="mt-2 pt-2 border-t border-white/10 flex items-center gap-2">
+        <input id="setCapitalPinInp" type="password" inputmode="numeric" maxlength="4" class="inp text-xs py-2" placeholder="PIN на Капитал (4 цифры, пусто = выкл)">
+        <button type="button" id="savePinBtn" class="btn-press px-3 py-2 rounded-xl bg-emerald text-[#041F17] text-xs font-extrabold shrink-0">OK</button>
+      </div>
+    </div>
+
+    <!-- Шторка уведомлений -->
+    <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-extrabold">Шторка уведомлений и Будильник</span>
         <button type="button" id="testNotifShadeBtn" class="text-[11px] font-extrabold text-blue">Разрешить</button>
       </div>
-      <p class="text-[11px] text-white/55 leading-relaxed">Нативный сервис Android держит таймер в шторке уведомлений и работает в фоне даже при выходе из приложения.</p>
+      <p class="text-[11px] text-white/55 leading-relaxed">Нативный сервис держит таймер и белый шум в фоне и запускает будильник по завершении.</p>
     </div>
+
+    <!-- Курсы валют -->
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-extrabold">Курсы валют (НБУ)</span>
@@ -700,6 +831,8 @@
         </div>
       </div>
     </div>
+
+    <!-- Резервная копия -->
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="text-xs font-extrabold mb-2">Резервная копия JSON</div>
       <div class="grid grid-cols-2 gap-2">
@@ -717,6 +850,44 @@
 (function() {
 'use strict';
 
+/* ================= SPLASH SCREEN (1.3s) & ONBOARDING ================= */
+(function initMonolithSplash() {
+  const svg = document.getElementById('monolithSvg');
+  if (svg) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const colors = ['#BDB6A8', '#C9C2B5', '#D6CFC3', '#E2DCD0'];
+    for (let i = 0; i < 22; i++) {
+      const rect = document.createElementNS(ns, 'rect');
+      const y = 160 - i * 6.5;
+      const isSlice = (i === 7 || i === 15);
+      rect.setAttribute('x', '0');
+      rect.setAttribute('y', y.toFixed(1));
+      rect.setAttribute('width', '68');
+      rect.setAttribute('height', isSlice ? '2.2' : '4.2');
+      rect.setAttribute('fill', isSlice ? '#C4472B' : colors[i % colors.length]);
+      rect.classList.add('m-layer');
+      rect.style.animationDelay = (i * 22) + 'ms';
+      svg.appendChild(rect);
+    }
+    const cap = document.createElementNS(ns, 'rect');
+    cap.setAttribute('x', '0');
+    cap.setAttribute('y', '6');
+    cap.setAttribute('width', '68');
+    cap.setAttribute('height', '7');
+    cap.setAttribute('fill', '#C4472B');
+    cap.classList.add('m-cap');
+    svg.appendChild(cap);
+  }
+
+  setTimeout(() => {
+    const splash = document.getElementById('monolithSplash');
+    if (splash) splash.classList.add('hide');
+    if (localStorage.getItem('monolith_onboarded_v1') !== '1') {
+      document.getElementById('onboardingOverlay').classList.add('open');
+    }
+  }, 1300);
+})();
+
 const STORAGE_KEY = 'lifeos_v1_state';
 const ACTIVE_TAB_KEY = 'lifeos_active_tab';
 const TIMER_STATE_KEY = 'lifeos_timer_v2';
@@ -728,6 +899,15 @@ const WALLET_META = {
   eur:  { name: 'EUR',      cur: 'EUR', sym: '€' },
   usd:  { name: 'USD',      cur: 'USD', sym: '$' }
 };
+
+const DISTRACTING_APPS = [
+  { pkg: 'com.google.android.youtube', label: 'YouTube' },
+  { pkg: 'app.revanced.android.youtube', label: 'YT ReVanced' },
+  { pkg: 'com.zhiliaoapp.musically', label: 'TikTok' },
+  { pkg: 'com.instagram.android', label: 'Instagram' },
+  { pkg: 'org.telegram.messenger', label: 'Telegram' },
+  { pkg: 'com.supercell.brawlstars', label: 'Игры' }
+];
 
 const SKILLS = [
   { id: 'nmt',     name: 'НМТ',     subtitle: 'Подготовка', color: '#3B82F6' },
@@ -792,12 +972,27 @@ function closeModal(id) {
 }
 
 $$('.modal-wrap').forEach(m => {
-  m.addEventListener('click', e => {
-    if (e.target === m) m.classList.remove('open');
-  });
-  m.querySelectorAll('[data-close-modal]').forEach(b => {
-    b.addEventListener('click', () => m.classList.remove('open'));
-  });
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+  m.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => m.classList.remove('open')));
+});
+
+/* Onboarding handlers */
+$('#obNotifBtn').addEventListener('click', () => {
+  if (window.AndroidNative) window.AndroidNative.requestPermissions();
+  showToast('Запрос отправлен');
+});
+$('#obUsageBtn').addEventListener('click', () => {
+  if (window.AndroidNative) window.AndroidNative.openUsageStatsSettings();
+});
+$('#obFinishBtn').addEventListener('click', () => {
+  const sec = $('#obSecureChk').checked;
+  localStorage.setItem('monolith_secure_screen', sec ? '1' : '0');
+  localStorage.setItem('monolith_onboarded_v1', '1');
+  if (window.AndroidNative) {
+    window.AndroidNative.setSecureScreen(sec);
+    window.AndroidNative.requestPermissions();
+  }
+  $('#onboardingOverlay').classList.remove('open');
 });
 
 function playCompletionChime() {
@@ -827,8 +1022,11 @@ function playCompletionChime() {
    ========================================================================= */
 function defaultState() {
   return {
-    v: 2,
+    v: 3,
     hiddenBalance: false,
+    whiteNoise: false,
+    blockedPackages: ['com.google.android.youtube', 'com.zhiliaoapp.musically', 'com.instagram.android'],
+    capitalPin: '',
     rates: { EUR: 49.35, USD: 45.02, updatedAt: 0, source: 'НБУ' },
     initial: { cash: 23339, card: 1715.29, eur: 100, usd: 21 },
     goal: { name: '100 000 ₴', target: 100000 },
@@ -855,6 +1053,7 @@ function loadState() {
     if (!Array.isArray(merged.ideaCategories) || !merged.ideaCategories.length) {
       merged.ideaCategories = JSON.parse(JSON.stringify(DEFAULT_IDEA_CATEGORIES));
     }
+    if (!Array.isArray(merged.blockedPackages)) merged.blockedPackages = [];
     return merged;
   } catch (e) {
     return defaultState();
@@ -862,10 +1061,14 @@ function loadState() {
 }
 
 let S = loadState();
+let capitalUnlocked = false;
 
 function saveState() {
   recordCapitalSnapshot();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
+  if (window.AndroidNative && window.AndroidNative.setBlockedPackages) {
+    window.AndroidNative.setBlockedPackages((S.blockedPackages || []).join(','));
+  }
 }
 
 async function fetchLiveRates(manual = false) {
@@ -1059,7 +1262,7 @@ function deleteIdea(id) {
 }
 
 /* =========================================================================
-   POMODORO TIMER + NATIVE ANDROID FOREGROUND SERVICE SYNC
+   POMODORO TIMER + WHITE NOISE + NATIVE SERVICE SYNC
    ========================================================================= */
 const Timer = {
   durationMin: 25,
@@ -1070,6 +1273,61 @@ const Timer = {
   skillIdx: 0,
   intervalId: null
 };
+
+let webNoiseCtx = null, webNoiseNode = null;
+function syncWhiteNoisePlayback() {
+  const active = !!S.whiteNoise && Timer.running;
+  if (window.AndroidNative && window.AndroidNative.setWhiteNoise) {
+    window.AndroidNative.setWhiteNoise(!!S.whiteNoise);
+    return;
+  }
+  if (active && !webNoiseNode) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      webNoiseCtx = new AC();
+      const bufSize = webNoiseCtx.sampleRate * 2;
+      const buf = webNoiseCtx.createBuffer(1, bufSize, webNoiseCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const w = Math.random() * 2 - 1;
+        data[i] = (last + 0.03 * w) / 1.03;
+        last = data[i];
+        data[i] *= 0.35;
+      }
+      webNoiseNode = webNoiseCtx.createBufferSource();
+      webNoiseNode.buffer = buf;
+      webNoiseNode.loop = true;
+      webNoiseNode.connect(webNoiseCtx.destination);
+      webNoiseNode.start();
+    } catch (e) {}
+  } else if (!active && webNoiseNode) {
+    try { webNoiseNode.stop(); webNoiseNode.disconnect(); } catch (e) {}
+    webNoiseNode = null;
+  }
+}
+
+function updateWhiteNoiseUI() {
+  const btn = $('#toggleWhiteNoiseBtn');
+  const lbl = $('#noiseLabel');
+  if (!btn || !lbl) return;
+  if (S.whiteNoise) {
+    btn.className = 'btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-terra/20 border border-terra/40 text-xs font-bold text-white';
+    lbl.textContent = 'Шум: вкл';
+  } else {
+    btn.className = 'btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold text-white/70';
+    lbl.textContent = 'Шум: выкл';
+  }
+}
+
+$('#toggleWhiteNoiseBtn').addEventListener('click', () => {
+  haptic(8);
+  S.whiteNoise = !S.whiteNoise;
+  saveState();
+  updateWhiteNoiseUI();
+  syncWhiteNoisePlayback();
+  showToast(S.whiteNoise ? 'Белый шум включён' : 'Белый шум выключен');
+});
 
 function saveTimerState() {
   try {
@@ -1143,7 +1401,7 @@ function updateShadeBadge(running, paused = false) {
   if (!badge) return;
   if (running) {
     badge.textContent = '🔔 В шторке: активно';
-    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue/20 text-blue';
+    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-terra/20 text-terra';
   } else if (paused) {
     badge.textContent = '🔔 Шторка: пауза';
     badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
@@ -1170,10 +1428,12 @@ function toggleTimer() {
     updateShadeBadge(true, false);
     if (window.AndroidNative) {
       const sk = currentSkillObj();
+      window.AndroidNative.setWhiteNoise(!!S.whiteNoise);
       window.AndroidNative.startPomodoro(Timer.remainingSec, Timer.startedDurationMin * 60, `${sk.name} • ${sk.subtitle}`);
     }
     startTimerInterval();
   }
+  syncWhiteNoisePlayback();
   saveTimerState(); updateTimerUI();
 }
 
@@ -1186,6 +1446,7 @@ function resetTimer() {
   Timer.startedDurationMin = Timer.durationMin;
   updateShadeBadge(false, false);
   if (window.AndroidNative) window.AndroidNative.stopPomodoro();
+  syncWhiteNoisePlayback();
   saveTimerState(); updateTimerUI();
 }
 
@@ -1209,6 +1470,7 @@ function completeFocusSession(minsEarned) {
   updateShadeBadge(false, false);
   playCompletionChime();
   if (window.AndroidNative) window.AndroidNative.stopPomodoro();
+  syncWhiteNoisePlayback();
   saveState(); saveTimerState(); renderFocus();
   showToast(`Засчитано ${minsEarned} мин · +${xp} XP`);
 }
@@ -1317,8 +1579,26 @@ function switchTab(id, scrollTop = true) {
   document.body.setAttribute('data-tab', id);
   $$('.tab-view').forEach(el => el.classList.toggle('hidden', el.id !== id));
   $$('.nav-btn').forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.target === id)));
+  if (id === 'viewCapital') checkCapitalPinGate();
   if (scrollTop) window.scrollTo(0, 0);
 }
+
+function checkCapitalPinGate() {
+  const needsPin = !!S.capitalPin && !capitalUnlocked;
+  $('#capitalPinGate').classList.toggle('hidden', !needsPin);
+  $('#capitalMainContent').classList.toggle('hidden', needsPin);
+  if (needsPin) $('#pinGateInput').value = '';
+}
+
+$('#pinGateUnlockBtn').addEventListener('click', () => {
+  if ($('#pinGateInput').value === S.capitalPin) {
+    capitalUnlocked = true;
+    checkCapitalPinGate();
+  } else {
+    haptic(60);
+    showToast('Неверный PIN');
+  }
+});
 
 function updateClock() {
   const now = new Date();
@@ -1330,6 +1610,7 @@ function updateClock() {
 function renderFocus() {
   updateClock();
   updateTimerUI();
+  updateWhiteNoiseUI();
   const stats = calculateXPStats();
   $('#focusTodayMinutes').textContent = `· ${stats.todayFocusMin} мин`;
   $('#streakBadge').textContent = `🔥 ${stats.streak} дн. серия`;
@@ -1344,7 +1625,7 @@ function renderFocus() {
       const sk = SKILLS.find(s => s.id === t.skill);
       return `
         <div class="card-glass p-3.5 flex items-start gap-3 ${t.done ? 'opacity-60' : ''}">
-          <button type="button" data-toggle-task="${esc(t.id)}" class="btn-press w-5 h-5 mt-0.5 rounded-full border flex items-center justify-center shrink-0 text-xs font-bold ${t.done ? 'bg-blue border-blue text-white' : 'border-white/30'}">
+          <button type="button" data-toggle-task="${esc(t.id)}" class="btn-press w-5 h-5 mt-0.5 rounded-full border flex items-center justify-center shrink-0 text-xs font-bold ${t.done ? 'bg-terra border-terra text-white' : 'border-white/30'}">
             ${t.done ? '✓' : ''}
           </button>
           <div class="flex-1 min-w-0 cursor-pointer" data-edit-task="${esc(t.id)}">
@@ -1352,7 +1633,7 @@ function renderFocus() {
             ${sk ? `<div class="inline-flex items-center gap-1 text-[11px] font-bold text-white/50 mt-1"><span class="w-1.5 h-1.5 rounded-full" style="background:${sk.color}"></span>${esc(sk.name)}</div>` : ''}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs font-extrabold text-blue tabnum">+${t.xp} XP</span>
+            <span class="text-xs font-extrabold text-terra tabnum">+${t.xp} XP</span>
             <button type="button" data-del-task="${esc(t.id)}" class="text-white/40 text-xs px-1.5 py-0.5">✕</button>
           </div>
         </div>
@@ -1551,8 +1832,8 @@ function openTaskModal(task = null) {
   newTaskXP = task ? task.xp : 50;
   $('#tmModalTitle').textContent = task ? 'Редактировать задачу' : 'Новая задача';
   $('#tmTitleInp').value = task ? task.title : '';
-  $('#tmSkillChips').innerHTML = SKILLS.map(s => `<button type="button" data-tms="${s.id}" class="px-3 py-1.5 rounded-full text-xs font-bold ${newTaskSkill === s.id ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}">${s.name}</button>`).join('');
-  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
+  $('#tmSkillChips').innerHTML = SKILLS.map(s => `<button type="button" data-tms="${s.id}" class="px-3 py-1.5 rounded-full text-xs font-bold ${newTaskSkill === s.id ? 'bg-terra text-white' : 'bg-white/10 text-white/70'}">${s.name}</button>`).join('');
+  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-terra text-white' : 'bg-white/10 text-white/70'}`);
   openModal('taskModal');
 }
 $('#openAddTaskModal').addEventListener('click', () => openTaskModal(null));
@@ -1564,12 +1845,12 @@ $('#tasksList').addEventListener('click', e => {
 $('#tmSkillChips').addEventListener('click', e => {
   const b = e.target.closest('[data-tms]'); if (!b) return;
   newTaskSkill = b.dataset.tms;
-  $$('#tmSkillChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${x.dataset.tms === newTaskSkill ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
+  $$('#tmSkillChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${x.dataset.tms === newTaskSkill ? 'bg-terra text-white' : 'bg-white/10 text-white/70'}`);
 });
 $('#tmXpChips').addEventListener('click', e => {
   const b = e.target.closest('[data-xp]'); if (!b) return;
   newTaskXP = Number(b.dataset.xp);
-  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
+  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-terra text-white' : 'bg-white/10 text-white/70'}`);
 });
 $('#saveTmBtn').addEventListener('click', () => {
   const v = $('#tmTitleInp').value.trim(); if (!v) return;
@@ -1788,10 +2069,49 @@ function openAnalytics() {
 }
 $('#openStatsBtn').addEventListener('click', openAnalytics);
 $('#openFinanceStatsBtn').addEventListener('click', openAnalytics);
+
+function renderBlockerChips() {
+  const box = $('#blockerAppChips');
+  if (!box) return;
+  box.innerHTML = DISTRACTING_APPS.map(app => {
+    const active = (S.blockedPackages || []).includes(app.pkg);
+    return `<button type="button" data-bpkg="${esc(app.pkg)}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${active ? 'bg-terra text-white' : 'bg-white/10 text-white/60'}">${active ? '🚫 ' : ''}${esc(app.label)}</button>`;
+  }).join('');
+}
+$('#blockerAppChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-bpkg]'); if (!b) return;
+  const pkg = b.dataset.bpkg;
+  const list = new Set(S.blockedPackages || []);
+  if (list.has(pkg)) list.delete(pkg); else list.add(pkg);
+  S.blockedPackages = Array.from(list);
+  saveState(); renderBlockerChips();
+});
+$('#grantUsageStatsBtn').addEventListener('click', () => {
+  if (window.AndroidNative && window.AndroidNative.openUsageStatsSettings) {
+    window.AndroidNative.openUsageStatsSettings();
+  }
+});
+
 $('#openSettingsBtn').addEventListener('click', () => {
   $('#setEurRate').value = S.rates.EUR;
   $('#setUsdRate').value = S.rates.USD;
+  $('#setSecureScreenChk').checked = localStorage.getItem('monolith_secure_screen') !== '0';
+  $('#setCapitalPinInp').value = S.capitalPin || '';
+  renderBlockerChips();
   openModal('settingsModal');
+});
+$('#setSecureScreenChk').addEventListener('change', e => {
+  const en = e.target.checked;
+  localStorage.setItem('monolith_secure_screen', en ? '1' : '0');
+  if (window.AndroidNative && window.AndroidNative.setSecureScreen) window.AndroidNative.setSecureScreen(en);
+});
+$('#savePinBtn').addEventListener('click', () => {
+  const p = $('#setCapitalPinInp').value.trim();
+  if (p && !/^\d{4}$/.test(p)) { showToast('PIN должен быть из 4 цифр'); return; }
+  S.capitalPin = p;
+  capitalUnlocked = true;
+  saveState();
+  showToast(p ? 'PIN установлен' : 'PIN отключён');
 });
 $('#testNotifShadeBtn').addEventListener('click', () => {
   if (window.AndroidNative && window.AndroidNative.requestPermissions) {
@@ -1806,7 +2126,7 @@ $('#setUsdRate').addEventListener('input', e => { const n = parseNum(e.target.va
 $('#exportJsonBtn').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
-  a.download = `lifeos-backup-${todayStr()}.json`;
+  a.download = `monolith-backup-${todayStr()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
 });
 $('#importJsonBtn').addEventListener('click', () => $('#importJsonFile').click());
@@ -1874,6 +2194,9 @@ $('#ideaInlineMicBtn').addEventListener('click', startVoice);
 
 /* Bootstrap */
 loadTimerState();
+if (window.AndroidNative && window.AndroidNative.setBlockedPackages) {
+  window.AndroidNative.setBlockedPackages((S.blockedPackages || []).join(','));
+}
 switchTab(activeTab, false);
 renderAll();
 setInterval(updateClock, 15000);
