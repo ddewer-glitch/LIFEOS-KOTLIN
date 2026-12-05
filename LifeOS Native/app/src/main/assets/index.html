@@ -109,15 +109,15 @@
   }
   #onboardingOverlay.open { display: flex; }
 
-  /* GPU-Accelerated Ambient Glow */
+  /* Ambient Glow (Синий на Фокусе, Зелёный на Капитале, Фиолетовый на Идеях) */
   .ambient-bg {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 0;
     background:
-      radial-gradient(circle at 50% -10%, rgba(196, 71, 43, 0.22) 0%, rgba(196, 71, 43, 0) 58%),
-      radial-gradient(circle at 95% 88%, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0) 48%);
+      radial-gradient(circle at 50% -10%, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0) 58%),
+      radial-gradient(circle at 95% 88%, rgba(6, 182, 212, 0.14) 0%, rgba(6, 182, 212, 0) 48%);
     transform: translateZ(0);
     will-change: opacity;
     transition: opacity 0.35s ease;
@@ -157,7 +157,7 @@
     overflow: hidden;
   }
   body.in-flow .card-timer {
-    border-color: rgba(196, 71, 43, 0.65);
+    border-color: rgba(59, 130, 246, 0.65);
   }
 
   .btn-press {
@@ -166,8 +166,8 @@
   .btn-press:active { transform: scale(0.95); }
 
   body.privacy-active .privacy-blur {
-    filter: blur(8px);
-    opacity: 0.6;
+    filter: blur(9px);
+    opacity: 0.55;
   }
 
   .omni-bar {
@@ -266,7 +266,7 @@
     font-weight: 600;
     outline: none;
   }
-  .inp:focus { border-color: #C4472B; background: rgba(255, 255, 255, 0.09); }
+  .inp:focus { border-color: #3B82F6; background: rgba(255, 255, 255, 0.09); }
 
   @keyframes pulseDot {
     0%, 100% { opacity: 1; transform: scale(1); }
@@ -291,7 +291,7 @@
 
 <!-- ================= ONBOARDING & PRIVACY (FIRST RUN) ================= -->
 <div id="onboardingOverlay">
-  <div class="text-[11px] font-mono tracking-widest text-terra uppercase mb-2">MONOLITH // СИСТЕМА</div>
+  <div class="text-[11px] font-mono tracking-widest text-blue uppercase mb-2">MONOLITH // СИСТЕМА</div>
   <h1 class="text-2xl font-extrabold leading-tight mb-2">Фокус, дисциплина и капитал без компромиссов.</h1>
   <p class="text-xs text-white/60 leading-relaxed mb-5">100% офлайн-архитектура. Все данные хранятся только в локальной памяти твоего устройства — без серверов, аккаунтов и телеметрии.</p>
 
@@ -300,7 +300,7 @@
       <div class="text-sm font-extrabold">Защита экрана от шпионажа</div>
       <div class="text-[11px] text-white/55 mt-0.5">Блокировка скриншотов и скрытие превью в недавних.</div>
     </div>
-    <input type="checkbox" id="obSecureChk" checked class="w-5 h-5 accent-[#C4472B]">
+    <input type="checkbox" id="obSecureChk" checked class="w-5 h-5 accent-[#3B82F6]">
   </div>
 
   <div class="card-glass p-4 mb-3 flex items-center justify-between gap-3">
@@ -308,7 +308,7 @@
       <div class="text-sm font-extrabold">Фоновый Помодоро и Будильник</div>
       <div class="text-[11px] text-white/55 mt-0.5">Разреши уведомления для работы таймера и белого шума в фоне.</div>
     </div>
-    <button type="button" id="obNotifBtn" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 text-xs font-extrabold shrink-0">Разрешить</button>
+    <button type="button" id="obNotifBtn" class="btn-press px-3 py-1.5 rounded-xl bg-blue/20 text-blue text-xs font-extrabold shrink-0">Разрешить</button>
   </div>
 
   <div class="card-glass p-4 mb-6 flex items-center justify-between gap-3">
@@ -316,10 +316,10 @@
       <div class="text-sm font-extrabold">Блокировщик отвлечений</div>
       <div class="text-[11px] text-white/55 mt-0.5">Доступ к статистике использования для блокировки соцсетей в фокусе.</div>
     </div>
-    <button type="button" id="obUsageBtn" class="btn-press px-3 py-1.5 rounded-xl bg-white/10 text-xs font-extrabold shrink-0">Настроить</button>
+    <button type="button" id="obUsageBtn" class="btn-press px-3 py-1.5 rounded-xl bg-blue/20 text-blue text-xs font-extrabold shrink-0">Настроить</button>
   </div>
 
-  <button type="button" id="obFinishBtn" class="btn-press w-full py-4 rounded-2xl bg-terra text-white font-extrabold text-sm mt-auto">Запустить MONOLITH</button>
+  <button type="button" id="obFinishBtn" class="btn-press w-full py-4 rounded-2xl bg-blue text-white font-extrabold text-sm mt-auto">Запустить MONOLITH</button>
 </div>
 
 <div class="ambient-bg"></div>
@@ -333,12 +333,12 @@
 <main class="mx-auto max-w-md w-full min-h-screen relative z-10">
 
   <!-- =====================================================================
-       TAB 1: ФОКУС & ПОТОК
+       TAB 1: ФОКУС & ПОТОК (СИНЯЯ ТЕМА)
        ===================================================================== -->
   <section id="viewFocus" class="tab-view px-4 pt-7 pb-52">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-terra">
+        <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-blue">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="14" height="3"/><rect x="5" y="10" width="14" height="2.5" opacity="0.75"/><rect x="5" y="15" width="14" height="2.5" opacity="0.55"/><rect x="5" y="20" width="14" height="2" opacity="0.35"/></svg>
         </div>
         <div>
@@ -359,9 +359,9 @@
       <div id="focusClock" class="text-[50px] leading-none font-extrabold tracking-tight tabnum mt-1">08:34</div>
       <div class="flex items-center justify-between mt-2.5">
         <div class="flex items-center gap-2">
-          <span id="flowStatusDot" class="w-2 h-2 rounded-full bg-terra"></span>
+          <span id="flowStatusDot" class="w-2 h-2 rounded-full bg-blue"></span>
           <span id="flowStatusLabel" class="text-xs font-semibold text-white/80">Поток · Сегодня</span>
-          <span id="focusTodayMinutes" class="text-xs font-bold text-terra tabnum">· 0 мин</span>
+          <span id="focusTodayMinutes" class="text-xs font-bold text-blue tabnum">· 0 мин</span>
         </div>
         <span id="shadeStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60">🔔 Шторка: готова</span>
       </div>
@@ -370,12 +370,12 @@
     <!-- Pomodoro Timer Card -->
     <div class="card-timer p-5 mt-4">
       <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden mb-4">
-        <div id="timerLinearProgress" class="h-full bg-terra transition-all duration-300" style="width: 100%"></div>
+        <div id="timerLinearProgress" class="h-full bg-blue transition-all duration-300" style="width: 100%"></div>
       </div>
 
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="timerDot" class="w-2.5 h-2.5 rounded-full bg-terra shrink-0"></span>
+          <span id="timerDot" class="w-2.5 h-2.5 rounded-full bg-blue shrink-0"></span>
           <span class="text-xs font-bold text-white/90 truncate">Фокус-сессия</span>
         </div>
         <div class="flex items-center gap-1 shrink-0 bg-black/35 p-1 rounded-xl border border-white/[0.06]">
@@ -390,11 +390,14 @@
         <div class="min-w-0 flex-1">
           <div id="timerDisplay" class="text-[48px] leading-none font-extrabold tracking-tight tabnum">25:00</div>
           <div class="flex flex-wrap items-center gap-1.5 mt-3">
-            <button type="button" id="cycleFocusSkillBtn" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/10">
-              <span id="focusSkillDot" class="w-2 h-2 rounded-full bg-blue"></span>
-              <span id="focusSkillLabel" class="text-xs font-bold text-white/95 truncate">НМТ • Подготовка</span>
-              <span class="text-white/50 text-xs font-bold">›</span>
-            </button>
+            <div class="inline-flex items-center rounded-full bg-white/[0.08] border border-white/10 overflow-hidden">
+              <button type="button" id="cycleFocusSkillBtn" class="btn-press inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5">
+                <span id="focusSkillDot" class="w-2 h-2 rounded-full bg-blue"></span>
+                <span id="focusSkillLabel" class="text-xs font-bold text-white/95 truncate max-w-[130px]">НМТ • Подготовка</span>
+                <span class="text-white/50 text-xs font-bold">›</span>
+              </button>
+              <button type="button" id="openSkillsModalBtn" class="btn-press px-2.5 py-1.5 border-l border-white/10 text-xs font-bold text-white/70" aria-label="Редактировать темы">⚙</button>
+            </div>
             <button type="button" id="toggleWhiteNoiseBtn" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold text-white/70">
               <span id="noiseIcon">🌊</span>
               <span id="noiseLabel">Шум: выкл</span>
@@ -432,7 +435,7 @@
     <!-- Level & XP Card -->
     <div class="card-glass p-4 mt-5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0 flex-1">
-        <div class="w-11 h-11 rounded-2xl bg-terra/15 border border-terra/35 text-terra grid place-items-center font-extrabold text-base tabnum shrink-0" id="lvlBadgeNum">1</div>
+        <div class="w-11 h-11 rounded-2xl bg-blue/15 border border-blue/35 text-blue grid place-items-center font-extrabold text-base tabnum shrink-0" id="lvlBadgeNum">1</div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-1.5">
@@ -442,7 +445,7 @@
             <span id="xpProgressText" class="text-[11px] font-bold text-white/60 tabnum">0 / 500 XP</span>
           </div>
           <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
-            <div id="xpBar" class="h-full bg-gradient-to-r from-terra to-amber rounded-full transition-all duration-300" style="width: 10%"></div>
+            <div id="xpBar" class="h-full bg-gradient-to-r from-blue to-cyan rounded-full transition-all duration-300" style="width: 10%"></div>
           </div>
         </div>
       </div>
@@ -452,25 +455,22 @@
 
 
   <!-- =====================================================================
-       TAB 2: КАПИТАЛ & УЧЁТ (С ЖЕЛЕЗНОЙ ПРИВАТНОСТЬЮ)
+       TAB 2: КАПИТАЛ & УЧЁТ (ЗЕЛЁНАЯ ТЕМА + PIN + ПОЛНЫЙ ГЛАЗИК)
        ===================================================================== -->
   <section id="viewCapital" class="tab-view hidden px-4 pt-7 pb-52">
-    <!-- PIN Lock Screen для раздела Капитал (если включён PIN) -->
+    <!-- PIN Lock Screen для раздела Капитал -->
     <div id="capitalPinGate" class="hidden card-glass p-6 mt-6 text-center">
       <div class="w-12 h-12 rounded-2xl bg-emerald/15 text-emerald grid place-items-center mx-auto mb-3 text-xl">🔒</div>
-      <h2 class="text-lg font-extrabold">Раздел защищён PIN-кодом</h2>
-      <p class="text-xs text-white/55 mt-1 mb-4">Введи 4-значный код для доступа к балансу</p>
+      <h2 class="text-lg font-extrabold">Капитал защищён PIN-кодом</h2>
+      <p class="text-xs text-white/55 mt-1 mb-4">Введи 4-значный код для просмотра баланса</p>
       <input id="pinGateInput" type="password" inputmode="numeric" maxlength="4" class="inp text-center text-2xl tracking-[0.5em] max-w-[180px] mx-auto mb-3" placeholder="••••">
       <button type="button" id="pinGateUnlockBtn" class="btn-press w-full max-w-[180px] py-3 rounded-xl bg-emerald text-[#041F17] text-xs font-extrabold">Разблокировать</button>
     </div>
 
     <div id="capitalMainContent">
       <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-emerald">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <span class="text-[10px] font-mono px-2 py-1 rounded-lg bg-emerald/10 text-emerald border border-emerald/25">LOCAL // SECURE</span>
+        <div class="w-9 h-9 rounded-2xl card-glass grid place-items-center text-emerald">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="refreshRatesBtn" class="btn-press px-3 py-1.5 rounded-full card-glass text-[11px] font-bold text-white/90 flex items-center gap-1.5">
@@ -519,10 +519,11 @@
         <button type="button" id="openAddTxModal" class="btn-press card-glass rounded-2xl grid place-items-center text-white text-2xl font-light" aria-label="Новая операция">+</button>
       </div>
 
+      <!-- Весь блок цели блюрится при нажатии глазика -->
       <div id="editGoalCardBtn" class="btn-press card-glass p-4 mt-4 cursor-pointer">
         <div class="flex items-center justify-between">
-          <span id="goalNameDisplay" class="text-[13px] font-extrabold truncate">Цель: 100 000 ₴</span>
-          <span id="goalPctDisplay" class="text-[13px] font-extrabold text-emerald tabnum ml-2">29.9%</span>
+          <span id="goalNameDisplay" class="privacy-blur text-[13px] font-extrabold truncate">Цель: 100 000 ₴</span>
+          <span id="goalPctDisplay" class="privacy-blur text-[13px] font-extrabold text-emerald tabnum ml-2">29.9%</span>
         </div>
         <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mt-2">
           <div id="goalLinearBar" class="h-full bg-gradient-to-r from-emerald to-cyan rounded-full transition-all duration-300" style="width: 30%"></div>
@@ -618,6 +619,27 @@
 
 
 <!-- MODALS -->
+<!-- Модалка редактирования тем фокус-сессии -->
+<div id="skillsModal" class="modal-wrap">
+  <div class="modal-sheet">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base font-extrabold">Темы фокус-сессий</h3>
+      <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
+    </div>
+    <div class="space-y-2 p-3 rounded-2xl bg-white/[0.04] mb-3">
+      <div class="grid grid-cols-2 gap-2">
+        <input id="newSkillNameInp" class="inp text-sm" maxlength="18" placeholder="Тема (напр. Статистика)">
+        <input id="newSkillSubInp" class="inp text-sm" maxlength="18" placeholder="Подпись (напр. Учёба)">
+      </div>
+      <div class="flex items-center justify-between pt-1">
+        <div class="flex gap-2" id="skillColorPalette"></div>
+        <button type="button" id="createSkillBtn" class="btn-press px-4 py-2 rounded-xl bg-blue text-white text-xs font-extrabold">Добавить</button>
+      </div>
+    </div>
+    <div id="skillsManageList" class="space-y-2"></div>
+  </div>
+</div>
+
 <div id="uahWalletsModal" class="modal-wrap">
   <div class="modal-sheet">
     <div class="flex items-center justify-between mb-3">
@@ -708,10 +730,10 @@
     <div class="flex flex-wrap gap-1.5 mb-3" id="tmSkillChips"></div>
     <div class="flex gap-1.5 mb-4" id="tmXpChips">
       <button type="button" data-xp="25" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold">+25 XP</button>
-      <button type="button" data-xp="50" class="px-3 py-1.5 rounded-full bg-terra text-white text-xs font-bold">+50 XP</button>
+      <button type="button" data-xp="50" class="px-3 py-1.5 rounded-full bg-blue text-white text-xs font-bold">+50 XP</button>
       <button type="button" data-xp="100" class="px-3 py-1.5 rounded-full bg-white/10 text-xs font-bold">+100 XP</button>
     </div>
-    <button type="button" id="saveTmBtn" class="btn-press w-full py-3.5 rounded-2xl bg-terra text-white text-xs font-extrabold">Сохранить задачу</button>
+    <button type="button" id="saveTmBtn" class="btn-press w-full py-3.5 rounded-2xl bg-blue text-white text-xs font-extrabold">Сохранить задачу</button>
   </div>
 </div>
 
@@ -752,7 +774,7 @@
     </div>
     <div class="grid grid-cols-3 gap-2 text-center mb-4">
       <div class="p-3 rounded-2xl bg-white/[0.05]">
-        <div id="wrFocusHrs" class="text-base font-extrabold text-terra tabnum">0 ч</div>
+        <div id="wrFocusHrs" class="text-base font-extrabold text-blue tabnum">0 ч</div>
         <div class="text-[10px] font-semibold text-white/55 mt-0.5">Фокус</div>
       </div>
       <div class="p-3 rounded-2xl bg-white/[0.05]">
@@ -784,7 +806,7 @@
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-extrabold">Блокировщик отвлечений (в фокусе)</span>
-        <button type="button" id="grantUsageStatsBtn" class="text-[11px] font-extrabold text-terra">Доступ</button>
+        <button type="button" id="grantUsageStatsBtn" class="text-[11px] font-extrabold text-blue">Доступ</button>
       </div>
       <p class="text-[11px] text-white/55 mb-2.5">Во время активного таймера Помодоро эти приложения будут мгновенно сворачиваться:</p>
       <div class="flex flex-wrap gap-1.5" id="blockerAppChips"></div>
@@ -797,7 +819,7 @@
       </div>
       <label class="flex items-center justify-between py-1.5 text-xs text-white/85">
         <span>Запрет скриншотов (FLAG_SECURE)</span>
-        <input type="checkbox" id="setSecureScreenChk" checked class="w-4 h-4 accent-[#C4472B]">
+        <input type="checkbox" id="setSecureScreenChk" checked class="w-4 h-4 accent-[#3B82F6]">
       </label>
       <div class="mt-2 pt-2 border-t border-white/10 flex items-center gap-2">
         <input id="setCapitalPinInp" type="password" inputmode="numeric" maxlength="4" class="inp text-xs py-2" placeholder="PIN на Капитал (4 цифры, пусто = выкл)">
@@ -909,12 +931,13 @@ const DISTRACTING_APPS = [
   { pkg: 'com.supercell.brawlstars', label: 'Игры' }
 ];
 
-const SKILLS = [
+const DEFAULT_SKILLS = [
   { id: 'nmt',     name: 'НМТ',     subtitle: 'Подготовка', color: '#3B82F6' },
   { id: 'college', name: 'Колледж', subtitle: 'Учёба',      color: '#8B5CF6' },
   { id: 'english', name: 'English', subtitle: 'Словарь',    color: '#06B6D4' },
   { id: 'biz',     name: 'Бизнес',  subtitle: 'Проекты',    color: '#F59E0B' },
-  { id: 'sport',   name: 'Спорт',   subtitle: 'Тренировка', color: '#10B981' }
+  { id: 'sport',   name: 'Спорт',   subtitle: 'Тренировка', color: '#10B981' },
+  { id: 'free',    name: 'Свободно', subtitle: 'Любое дело', color: '#64748B' }
 ];
 
 const EXPENSE_CATS = [
@@ -1022,11 +1045,12 @@ function playCompletionChime() {
    ========================================================================= */
 function defaultState() {
   return {
-    v: 3,
+    v: 4,
     hiddenBalance: false,
     whiteNoise: false,
     blockedPackages: ['com.google.android.youtube', 'com.zhiliaoapp.musically', 'com.instagram.android'],
     capitalPin: '',
+    skills: JSON.parse(JSON.stringify(DEFAULT_SKILLS)),
     rates: { EUR: 49.35, USD: 45.02, updatedAt: 0, source: 'НБУ' },
     initial: { cash: 23339, card: 1715.29, eur: 100, usd: 21 },
     goal: { name: '100 000 ₴', target: 100000 },
@@ -1052,6 +1076,9 @@ function loadState() {
     const merged = Object.assign(defaultState(), JSON.parse(raw));
     if (!Array.isArray(merged.ideaCategories) || !merged.ideaCategories.length) {
       merged.ideaCategories = JSON.parse(JSON.stringify(DEFAULT_IDEA_CATEGORIES));
+    }
+    if (!Array.isArray(merged.skills) || !merged.skills.length) {
+      merged.skills = JSON.parse(JSON.stringify(DEFAULT_SKILLS));
     }
     if (!Array.isArray(merged.blockedPackages)) merged.blockedPackages = [];
     return merged;
@@ -1136,12 +1163,15 @@ const EXPENSE_WORDS = /\b(мінус|минус|витрат|расход|пот
 const INCOME_WORDS = /\b(плюс|дохід|доход|заробив|заработал|пришло|надійшло|пополн|поповн|зарплат|стипенд|продал|продав)\b/i;
 
 function detectSkillFromText(t) {
+  for (const sk of S.skills) {
+    if (t.toLowerCase().includes(sk.name.toLowerCase())) return sk.id;
+  }
   if (/нмт|матем|истор|істор|укр|тест/i.test(t)) return 'nmt';
   if (/колледж|коледж|курс|экзам|экономик|статист/i.test(t)) return 'college';
   if (/англ|english|anki|слов/i.test(t)) return 'english';
   if (/бизнес|бізнес|клиент|товар|продаж/i.test(t)) return 'biz';
   if (/турник|брус|трениров|зал|отжим/i.test(t)) return 'sport';
-  return 'nmt';
+  return S.skills[0]?.id || 'nmt';
 }
 
 function detectCategoryFromText(t, type) {
@@ -1312,7 +1342,7 @@ function updateWhiteNoiseUI() {
   const lbl = $('#noiseLabel');
   if (!btn || !lbl) return;
   if (S.whiteNoise) {
-    btn.className = 'btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-terra/20 border border-terra/40 text-xs font-bold text-white';
+    btn.className = 'btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue/20 border border-blue/40 text-xs font-bold text-white';
     lbl.textContent = 'Шум: вкл';
   } else {
     btn.className = 'btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-bold text-white/70';
@@ -1358,7 +1388,8 @@ function loadTimerState() {
         Timer.running = false;
         Timer.endTime = null;
         const mins = Timer.startedDurationMin;
-        S.focusLogs.unshift({ id: uid(), ts: Date.now(), minutes: mins, skill: SKILLS[Timer.skillIdx % SKILLS.length].id, xp: mins * 2 });
+        const sk = currentSkillObj();
+        S.focusLogs.unshift({ id: uid(), ts: Date.now(), minutes: mins, skill: sk.id, xp: mins * 2 });
         Timer.remainingSec = Timer.durationMin * 60;
         saveState(); saveTimerState();
       } else {
@@ -1371,7 +1402,10 @@ function loadTimerState() {
   } catch (e) {}
 }
 
-function currentSkillObj() { return SKILLS[Timer.skillIdx % SKILLS.length]; }
+function currentSkillObj() {
+  if (!S.skills.length) S.skills = JSON.parse(JSON.stringify(DEFAULT_SKILLS));
+  return S.skills[Timer.skillIdx % S.skills.length];
+}
 
 function setTimerDuration(min) {
   if (Timer.running) { showToast('Поставь на паузу'); return; }
@@ -1401,7 +1435,7 @@ function updateShadeBadge(running, paused = false) {
   if (!badge) return;
   if (running) {
     badge.textContent = '🔔 В шторке: активно';
-    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-terra/20 text-terra';
+    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue/20 text-blue';
   } else if (paused) {
     badge.textContent = '🔔 Шторка: пауза';
     badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-white/60';
@@ -1429,6 +1463,7 @@ function toggleTimer() {
     if (window.AndroidNative) {
       const sk = currentSkillObj();
       window.AndroidNative.setWhiteNoise(!!S.whiteNoise);
+      window.AndroidNative.setBlockedPackages((S.blockedPackages || []).join(','));
       window.AndroidNative.startPomodoro(Timer.remainingSec, Timer.startedDurationMin * 60, `${sk.name} • ${sk.subtitle}`);
     }
     startTimerInterval();
@@ -1504,7 +1539,7 @@ function updateTimerUI() {
   });
 
   const sk = currentSkillObj();
-  $('#focusSkillLabel').textContent = `${sk.name} • ${sk.subtitle}`;
+  $('#focusSkillLabel').textContent = sk.subtitle ? `${sk.name} • ${sk.subtitle}` : sk.name;
   $('#focusSkillDot').style.background = sk.color;
   $('#timerDot').style.background = sk.color;
 }
@@ -1573,6 +1608,9 @@ let showAllTx = false;
 
 function switchTab(id, scrollTop = true) {
   if (!$('#' + id)) id = 'viewFocus';
+  if (activeTab === 'viewCapital' && id !== 'viewCapital') {
+    capitalUnlocked = false;
+  }
   if (activeTab !== id) haptic(8);
   activeTab = id;
   try { localStorage.setItem(ACTIVE_TAB_KEY, id); } catch (e) {}
@@ -1622,10 +1660,10 @@ function renderFocus() {
     tasksBox.innerHTML = `<div class="card-glass py-5 text-center text-xs font-medium text-white/45">Задач нет. Нажми «+» или введи внизу.</div>`;
   } else {
     tasksBox.innerHTML = S.tasks.map(t => {
-      const sk = SKILLS.find(s => s.id === t.skill);
+      const sk = S.skills.find(s => s.id === t.skill);
       return `
         <div class="card-glass p-3.5 flex items-start gap-3 ${t.done ? 'opacity-60' : ''}">
-          <button type="button" data-toggle-task="${esc(t.id)}" class="btn-press w-5 h-5 mt-0.5 rounded-full border flex items-center justify-center shrink-0 text-xs font-bold ${t.done ? 'bg-terra border-terra text-white' : 'border-white/30'}">
+          <button type="button" data-toggle-task="${esc(t.id)}" class="btn-press w-5 h-5 mt-0.5 rounded-full border flex items-center justify-center shrink-0 text-xs font-bold ${t.done ? 'bg-blue border-blue text-white' : 'border-white/30'}">
             ${t.done ? '✓' : ''}
           </button>
           <div class="flex-1 min-w-0 cursor-pointer" data-edit-task="${esc(t.id)}">
@@ -1633,7 +1671,7 @@ function renderFocus() {
             ${sk ? `<div class="inline-flex items-center gap-1 text-[11px] font-bold text-white/50 mt-1"><span class="w-1.5 h-1.5 rounded-full" style="background:${sk.color}"></span>${esc(sk.name)}</div>` : ''}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs font-extrabold text-terra tabnum">+${t.xp} XP</span>
+            <span class="text-xs font-extrabold text-blue tabnum">+${t.xp} XP</span>
             <button type="button" data-del-task="${esc(t.id)}" class="text-white/40 text-xs px-1.5 py-0.5">✕</button>
           </div>
         </div>
@@ -1815,25 +1853,66 @@ $('#timerToggleBtn').addEventListener('click', toggleTimer);
 $('#timerResetBtn').addEventListener('click', resetTimer);
 $('#timerFinishEarlyBtn').addEventListener('click', finishFocusSessionEarly);
 $('#cycleFocusSkillBtn').addEventListener('click', () => {
-  Timer.skillIdx = (Timer.skillIdx + 1) % SKILLS.length;
+  Timer.skillIdx = (Timer.skillIdx + 1) % S.skills.length;
   saveTimerState();
   updateTimerUI();
   if (Timer.running && window.AndroidNative) {
     const sk = currentSkillObj();
-    window.AndroidNative.startPomodoro(Timer.remainingSec, Timer.startedDurationMin * 60, `${sk.name} • ${sk.subtitle}`);
+    window.AndroidNative.startPomodoro(Timer.remainingSec, Timer.startedDurationMin * 60, sk.subtitle ? `${sk.name} • ${sk.subtitle}` : sk.name);
   }
+});
+
+/* Редактирование тем фокус-сессий */
+let pickedSkillColor = CAT_COLORS[0];
+function openSkillsModal() {
+  pickedSkillColor = CAT_COLORS[0];
+  $('#newSkillNameInp').value = '';
+  $('#newSkillSubInp').value = '';
+  $('#skillColorPalette').innerHTML = CAT_COLORS.map((c, i) => `<button type="button" data-sswatch="${c}" class="w-6 h-6 rounded-full border-2 ${i === 0 ? 'border-white' : 'border-transparent'}" style="background:${c}"></button>`).join('');
+  $('#skillsManageList').innerHTML = S.skills.map(sk => `
+    <div class="p-3 rounded-xl bg-white/[0.05] flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full" style="background:${esc(sk.color)}"></span>
+        <div>
+          <div class="text-sm font-bold">${esc(sk.name)}</div>
+          ${sk.subtitle ? `<div class="text-[10px] text-white/50">${esc(sk.subtitle)}</div>` : ''}
+        </div>
+      </div>
+      ${S.skills.length > 1 ? `<button type="button" data-del-skill="${esc(sk.id)}" class="text-xs font-extrabold text-red">Удалить</button>` : ''}
+    </div>
+  `).join('');
+  openModal('skillsModal');
+}
+$('#openSkillsModalBtn').addEventListener('click', openSkillsModal);
+$('#skillColorPalette').addEventListener('click', e => {
+  const sw = e.target.closest('[data-sswatch]'); if (!sw) return;
+  pickedSkillColor = sw.dataset.sswatch;
+  $$('#skillColorPalette button').forEach(x => x.classList.toggle('border-white', x === sw));
+});
+$('#createSkillBtn').addEventListener('click', () => {
+  const name = $('#newSkillNameInp').value.trim(); if (!name) return;
+  const subtitle = $('#newSkillSubInp').value.trim();
+  S.skills.push({ id: uid(), name, subtitle, color: pickedSkillColor });
+  Timer.skillIdx = S.skills.length - 1;
+  saveState(); saveTimerState(); renderFocus(); openSkillsModal();
+});
+$('#skillsManageList').addEventListener('click', e => {
+  const b = e.target.closest('[data-del-skill]'); if (!b) return;
+  S.skills = S.skills.filter(s => s.id !== b.dataset.delSkill);
+  Timer.skillIdx = 0;
+  saveState(); saveTimerState(); renderFocus(); openSkillsModal();
 });
 
 /* Task Modal */
 let editingTaskId = null, newTaskSkill = 'nmt', newTaskXP = 50;
 function openTaskModal(task = null) {
   editingTaskId = task ? task.id : null;
-  newTaskSkill = task ? task.skill : 'nmt';
+  newTaskSkill = task ? task.skill : (S.skills[0]?.id || 'nmt');
   newTaskXP = task ? task.xp : 50;
   $('#tmModalTitle').textContent = task ? 'Редактировать задачу' : 'Новая задача';
   $('#tmTitleInp').value = task ? task.title : '';
-  $('#tmSkillChips').innerHTML = SKILLS.map(s => `<button type="button" data-tms="${s.id}" class="px-3 py-1.5 rounded-full text-xs font-bold ${newTaskSkill === s.id ? 'bg-terra text-white' : 'bg-white/10 text-white/70'}">${s.name}</button>`).join('');
-  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-terra text-white' : 'bg-white/10 text-white/70'}`);
+  $('#tmSkillChips').innerHTML = S.skills.map(s => `<button type="button" data-tms="${s.id}" class="px-3 py-1.5 rounded-full text-xs font-bold ${newTaskSkill === s.id ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}">${esc(s.name)}</button>`).join('');
+  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
   openModal('taskModal');
 }
 $('#openAddTaskModal').addEventListener('click', () => openTaskModal(null));
@@ -1845,12 +1924,12 @@ $('#tasksList').addEventListener('click', e => {
 $('#tmSkillChips').addEventListener('click', e => {
   const b = e.target.closest('[data-tms]'); if (!b) return;
   newTaskSkill = b.dataset.tms;
-  $$('#tmSkillChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${x.dataset.tms === newTaskSkill ? 'bg-terra text-white' : 'bg-white/10 text-white/70'}`);
+  $$('#tmSkillChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${x.dataset.tms === newTaskSkill ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
 });
 $('#tmXpChips').addEventListener('click', e => {
   const b = e.target.closest('[data-xp]'); if (!b) return;
   newTaskXP = Number(b.dataset.xp);
-  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-terra text-white' : 'bg-white/10 text-white/70'}`);
+  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
 });
 $('#saveTmBtn').addEventListener('click', () => {
   const v = $('#tmTitleInp').value.trim(); if (!v) return;
@@ -2025,14 +2104,14 @@ function openAnalytics() {
   if (!focusMin) {
     skillBox.innerHTML = `<div class="text-xs text-white/45 py-2">За неделю фокус-сессий не было</div>`;
   } else {
-    skillBox.innerHTML = SKILLS.map(sk => {
+    skillBox.innerHTML = S.skills.map(sk => {
       const mins = recentFocus.filter(f => f.skill === sk.id).reduce((a, b) => a + b.minutes, 0);
       if (!mins) return '';
       const pct = Math.round((mins / focusMin) * 100);
       return `
         <div>
           <div class="flex justify-between text-xs font-bold mb-1">
-            <span>${sk.name}</span>
+            <span>${esc(sk.name)}</span>
             <span class="tabnum text-white/75">${mins} мин (${pct}%)</span>
           </div>
           <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -2075,7 +2154,7 @@ function renderBlockerChips() {
   if (!box) return;
   box.innerHTML = DISTRACTING_APPS.map(app => {
     const active = (S.blockedPackages || []).includes(app.pkg);
-    return `<button type="button" data-bpkg="${esc(app.pkg)}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${active ? 'bg-terra text-white' : 'bg-white/10 text-white/60'}">${active ? '🚫 ' : ''}${esc(app.label)}</button>`;
+    return `<button type="button" data-bpkg="${esc(app.pkg)}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${active ? 'bg-blue text-white' : 'bg-white/10 text-white/60'}">${active ? '🚫 ' : ''}${esc(app.label)}</button>`;
   }).join('');
 }
 $('#blockerAppChips').addEventListener('click', e => {
@@ -2109,9 +2188,10 @@ $('#savePinBtn').addEventListener('click', () => {
   const p = $('#setCapitalPinInp').value.trim();
   if (p && !/^\d{4}$/.test(p)) { showToast('PIN должен быть из 4 цифр'); return; }
   S.capitalPin = p;
-  capitalUnlocked = true;
+  capitalUnlocked = false;
   saveState();
-  showToast(p ? 'PIN установлен' : 'PIN отключён');
+  if (activeTab === 'viewCapital') checkCapitalPinGate();
+  showToast(p ? 'PIN установлен — Капитал защищён' : 'PIN отключён');
 });
 $('#testNotifShadeBtn').addEventListener('click', () => {
   if (window.AndroidNative && window.AndroidNative.requestPermissions) {
