@@ -204,7 +204,7 @@ class MainActivity : AppCompatActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_VOICE_FALLBACK) {
             if (resultCode == Activity.RESULT_OK && data != null) {
-                val list = data.getStringArrayListExtra(RecognizerIntent.RESULTS_RECOGNITION)
+                val list = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
                 val text = list?.firstOrNull() ?: ""
                 val safe = JSONObject.quote(text)
                 webView.evaluateJavascript("if(window.onNativeVoiceResult) window.onNativeVoiceResult($safe);", null)
