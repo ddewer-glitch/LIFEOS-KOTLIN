@@ -7,20 +7,22 @@
 <title>MONOLITH</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          emerald: '#10B981',
-          blue: '#3B82F6',
-          violet: '#8B5CF6',
-          amber: '#F59E0B',
-          red: '#EF4444',
-          cyan: '#06B6D4'
+  if (window.tailwind) {
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emerald: '#10B981',
+            blue: '#3B82F6',
+            violet: '#8B5CF6',
+            amber: '#F59E0B',
+            red: '#EF4444',
+            cyan: '#06B6D4'
+          }
         }
       }
-    }
-  };
+    };
+  }
 </script>
 <style>
   * {
@@ -46,7 +48,7 @@
   }
   .tabnum { font-variant-numeric: tabular-nums; }
 
-  /* ================= MONOLITH SPLASH SCREEN (1.3s) ================= */
+  /* ================= MONOLITH SPLASH SCREEN (AUTO-HIDE CSS + JS) ================= */
   #monolithSplash {
     position: fixed;
     inset: 0;
@@ -56,12 +58,19 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
+    animation: splashAutoFade 0.35s ease 1.45s forwards;
   }
   #monolithSplash.hide {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  @keyframes splashAutoFade {
+    to {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
   }
   .m-layer {
     opacity: 0;
@@ -95,7 +104,6 @@
     inset: 0;
     z-index: 95;
     background: rgba(8, 10, 15, 0.96);
-    backdrop-filter: blur(18px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -124,7 +132,6 @@
     transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
   }
 
-  /* Flame animation */
   @keyframes flameSway {
     0%, 100% { transform: scaleY(1) skewX(0deg); }
     35% { transform: scaleY(1.05) skewX(-2deg); }
@@ -325,9 +332,33 @@
 </head>
 <body data-tab="viewFocus">
 
-<!-- ================= MONOLITH SPLASH SCREEN (1.3s) ================= -->
-<div id="monolithSplash">
-  <svg width="68" height="166" viewBox="0 0 68 166" style="overflow:visible" id="monolithSvg"></svg>
+<!-- ================= MONOLITH SPLASH SCREEN (1.4s + TAP TO SKIP) ================= -->
+<div id="monolithSplash" onclick="this.classList.add('hide')">
+  <svg width="68" height="166" viewBox="0 0 68 166" style="overflow:visible" id="monolithSvg">
+    <rect x="0" y="160" width="68" height="4.2" fill="#BDB6A8" class="m-layer" style="animation-delay:0ms"/>
+    <rect x="0" y="153.5" width="68" height="4.2" fill="#C9C2B5" class="m-layer" style="animation-delay:22ms"/>
+    <rect x="0" y="147" width="68" height="4.2" fill="#D6CFC3" class="m-layer" style="animation-delay:44ms"/>
+    <rect x="0" y="140.5" width="68" height="4.2" fill="#E2DCD0" class="m-layer" style="animation-delay:66ms"/>
+    <rect x="0" y="134" width="68" height="4.2" fill="#BDB6A8" class="m-layer" style="animation-delay:88ms"/>
+    <rect x="0" y="127.5" width="68" height="4.2" fill="#C9C2B5" class="m-layer" style="animation-delay:110ms"/>
+    <rect x="0" y="121" width="68" height="4.2" fill="#D6CFC3" class="m-layer" style="animation-delay:132ms"/>
+    <rect x="0" y="114.5" width="68" height="2.2" fill="#3B82F6" class="m-layer" style="animation-delay:154ms"/>
+    <rect x="0" y="108" width="68" height="4.2" fill="#BDB6A8" class="m-layer" style="animation-delay:176ms"/>
+    <rect x="0" y="101.5" width="68" height="4.2" fill="#C9C2B5" class="m-layer" style="animation-delay:198ms"/>
+    <rect x="0" y="95" width="68" height="4.2" fill="#D6CFC3" class="m-layer" style="animation-delay:220ms"/>
+    <rect x="0" y="88.5" width="68" height="4.2" fill="#E2DCD0" class="m-layer" style="animation-delay:242ms"/>
+    <rect x="0" y="82" width="68" height="4.2" fill="#BDB6A8" class="m-layer" style="animation-delay:264ms"/>
+    <rect x="0" y="75.5" width="68" height="4.2" fill="#C9C2B5" class="m-layer" style="animation-delay:286ms"/>
+    <rect x="0" y="69" width="68" height="4.2" fill="#D6CFC3" class="m-layer" style="animation-delay:308ms"/>
+    <rect x="0" y="62.5" width="68" height="2.2" fill="#3B82F6" class="m-layer" style="animation-delay:330ms"/>
+    <rect x="0" y="56" width="68" height="4.2" fill="#BDB6A8" class="m-layer" style="animation-delay:352ms"/>
+    <rect x="0" y="49.5" width="68" height="4.2" fill="#C9C2B5" class="m-layer" style="animation-delay:374ms"/>
+    <rect x="0" y="43" width="68" height="4.2" fill="#D6CFC3" class="m-layer" style="animation-delay:396ms"/>
+    <rect x="0" y="36.5" width="68" height="4.2" fill="#E2DCD0" class="m-layer" style="animation-delay:418ms"/>
+    <rect x="0" y="30" width="68" height="4.2" fill="#BDB6A8" class="m-layer" style="animation-delay:440ms"/>
+    <rect x="0" y="23.5" width="68" height="4.2" fill="#C9C2B5" class="m-layer" style="animation-delay:462ms"/>
+    <rect x="0" y="6" width="68" height="7" fill="#3B82F6" class="m-cap"/>
+  </svg>
   <div class="m-brand">
     <div style="font-size:14px;font-weight:700;letter-spacing:0.42em;padding-left:0.42em;color:#EDE8DF;">MONOLITH</div>
     <div style="margin-top:8px;font-family:ui-monospace,monospace;font-size:11px;letter-spacing:0.08em;color:#9A948A;">built layer by layer</div>
@@ -366,7 +397,7 @@
       <div class="text-sm font-extrabold">Защита экрана от шпионажа</div>
       <div class="text-[11px] text-white/55 mt-0.5">Блокировка скриншотов и скрытие превью в недавних.</div>
     </div>
-    <input type="checkbox" id="obSecureChk" checked class="w-5 h-5 accent-[#3B82F6]">
+    <input type="checkbox" id="obSecureChk" class="w-5 h-5 accent-[#3B82F6]">
   </div>
 
   <div class="card-glass p-4 mb-3 flex items-center justify-between gap-3">
@@ -687,7 +718,6 @@
 
 
 <!-- MODALS -->
-<!-- Кастомное подтверждение сброса -->
 <div id="confirmResetModal" class="modal-wrap center-modal">
   <div class="modal-sheet max-w-xs text-center">
     <div class="w-11 h-11 rounded-2xl bg-red/15 text-red grid place-items-center mx-auto mb-3 text-lg font-extrabold">!</div>
@@ -700,7 +730,6 @@
   </div>
 </div>
 
-<!-- Запрос PIN для входа в Настройки -->
 <div id="settingsPinModal" class="modal-wrap center-modal">
   <div class="modal-sheet max-w-xs text-center">
     <div class="w-11 h-11 rounded-2xl bg-blue/15 text-blue grid place-items-center mx-auto mb-3 text-lg">🔒</div>
@@ -714,7 +743,6 @@
   </div>
 </div>
 
-<!-- Модалка редактирования тем фокус-сессии -->
 <div id="skillsModal" class="modal-wrap">
   <div class="modal-sheet">
     <div class="flex items-center justify-between mb-3">
@@ -897,7 +925,6 @@
       <button type="button" data-close-modal class="w-7 h-7 rounded-full bg-white/10 text-white/75 grid place-items-center text-xs font-bold">✕</button>
     </div>
 
-    <!-- Блокировщик отвлекающих приложений -->
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-extrabold">Блокировщик отвлечений</span>
@@ -910,14 +937,13 @@
       <div class="flex flex-wrap gap-1.5" id="blockerAppChips"></div>
     </div>
 
-    <!-- Приватность и PIN -->
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-extrabold">Приватность и защита</span>
       </div>
       <label class="flex items-center justify-between py-1.5 text-xs text-white/85">
         <span>Запрет скриншотов и превью</span>
-        <input type="checkbox" id="setSecureScreenChk" checked class="w-4 h-4 accent-[#3B82F6]">
+        <input type="checkbox" id="setSecureScreenChk" class="w-4 h-4 accent-[#3B82F6]">
       </label>
       <div class="mt-2 pt-2 border-t border-white/10 flex items-center gap-2">
         <input id="setCapitalPinInp" type="password" inputmode="numeric" maxlength="4" class="inp text-xs py-2" placeholder="PIN на Капитал и Настройки (4 цифры)">
@@ -925,7 +951,6 @@
       </div>
     </div>
 
-    <!-- Шторка и голос -->
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="flex items-center justify-between mb-1">
         <span class="text-xs font-extrabold">Уведомления и микрофон</span>
@@ -934,7 +959,6 @@
       <p class="text-[11px] text-white/55 leading-relaxed">Разрешения для живой шторки таймера, будильника и голосового ввода.</p>
     </div>
 
-    <!-- Курсы валют -->
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-extrabold">Курсы валют (НБУ)</span>
@@ -952,7 +976,6 @@
       </div>
     </div>
 
-    <!-- Резервная копия -->
     <div class="p-3.5 rounded-2xl bg-white/[0.04] mb-3">
       <div class="text-xs font-extrabold mb-2">Резервная копия JSON</div>
       <div class="grid grid-cols-2 gap-2">
@@ -969,6 +992,13 @@
 <script>
 (function() {
 'use strict';
+
+const el = (s, r = document) => r.querySelector(s);
+const els = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const round2 = n => Math.round(n * 100) / 100;
+const todayStr = () => new Date().toISOString().slice(0, 10);
 
 /* ================= CUSTOM SVG FLAME GENERATOR ================= */
 function getFlameStage(days) {
@@ -1004,20 +1034,20 @@ let streakAutoTimer = null;
 function openStreakOverlay(autoCollapseMs = 0) {
   const stats = calculateXPStats();
   const st = getFlameStage(stats.streak);
-  const ov = $('#streakOverlay');
+  const ov = el('#streakOverlay');
   ov.classList.remove('collapsing');
-  $('#streakHeroFlame').innerHTML = buildFlameSVG(stats.streak, 88);
-  $('#streakHeroGlow').style.background = `radial-gradient(circle, ${st.glow} 0%, transparent 70%)`;
+  el('#streakHeroFlame').innerHTML = buildFlameSVG(stats.streak, 88);
+  el('#streakHeroGlow').style.background = `radial-gradient(circle, ${st.glow} 0%, transparent 70%)`;
   const dWord = stats.streak === 1 ? 'ДЕНЬ' : (stats.streak >= 2 && stats.streak <= 4 ? 'ДНЯ' : 'ДНЕЙ');
-  $('#streakHeroCount').textContent = `${stats.streak} ${dWord}`;
-  $('#streakHeroStage').textContent = `Стадия: ${st.name}`;
-  $('#streakHeroStage').className = `text-xs font-extrabold mt-1 ${st.textCls}`;
+  el('#streakHeroCount').textContent = `${stats.streak} ${dWord}`;
+  el('#streakHeroStage').textContent = `Стадия: ${st.name}`;
+  el('#streakHeroStage').className = `text-xs font-extrabold mt-1 ${st.textCls}`;
 
   const activeIdx = st.id <= 1 ? 1 : st.id;
   [1, 2, 3, 4].forEach(idx => {
-    const el = $('#stStep' + idx);
-    if (el) {
-      el.className = idx === activeIdx
+    const stepEl = el('#stStep' + idx);
+    if (stepEl) {
+      stepEl.className = idx === activeIdx
         ? `py-1.5 rounded-lg bg-white/15 ${st.textCls}`
         : 'py-1.5 rounded-lg bg-white/[0.04] text-white/40';
     }
@@ -1032,7 +1062,7 @@ function openStreakOverlay(autoCollapseMs = 0) {
 
 function closeStreakOverlay() {
   clearTimeout(streakAutoTimer);
-  const ov = $('#streakOverlay');
+  const ov = el('#streakOverlay');
   if (!ov.classList.contains('open')) return;
   ov.classList.add('collapsing');
   setTimeout(() => {
@@ -1040,58 +1070,29 @@ function closeStreakOverlay() {
   }, 400);
 }
 
-$('#closeStreakOverlayBtn').addEventListener('click', closeStreakOverlay);
-$('#streakOverlay').addEventListener('click', e => {
-  if (e.target === $('#streakOverlay')) closeStreakOverlay();
+el('#closeStreakOverlayBtn').addEventListener('click', closeStreakOverlay);
+el('#streakOverlay').addEventListener('click', e => {
+  if (e.target === el('#streakOverlay')) closeStreakOverlay();
 });
-$('#streakBadgeBtn').addEventListener('click', () => {
+el('#streakBadgeBtn').addEventListener('click', () => {
   haptic(10);
   openStreakOverlay(0);
 });
 
-/* ================= SPLASH SCREEN (1.3s) & ONBOARDING ================= */
-(function initMonolithSplash() {
-  const svg = document.getElementById('monolithSvg');
-  if (svg) {
-    const ns = 'http://www.w3.org/2000/svg';
-    const colors = ['#BDB6A8', '#C9C2B5', '#D6CFC3', '#E2DCD0'];
-    for (let i = 0; i < 22; i++) {
-      const rect = document.createElementNS(ns, 'rect');
-      const y = 160 - i * 6.5;
-      const isSlice = (i === 7 || i === 15);
-      rect.setAttribute('x', '0');
-      rect.setAttribute('y', y.toFixed(1));
-      rect.setAttribute('width', '68');
-      rect.setAttribute('height', isSlice ? '2.2' : '4.2');
-      rect.setAttribute('fill', isSlice ? '#3B82F6' : colors[i % colors.length]);
-      rect.classList.add('m-layer');
-      rect.style.animationDelay = (i * 22) + 'ms';
-      svg.appendChild(rect);
+/* ================= SPLASH SCREEN HIDE ================= */
+setTimeout(() => {
+  const splash = el('#monolithSplash');
+  if (splash) splash.classList.add('hide');
+  if (localStorage.getItem('monolith_onboarded_v1') !== '1') {
+    el('#onboardingOverlay').classList.add('open');
+  } else {
+    const today = todayStr();
+    if (localStorage.getItem('monolith_streak_seen_date') !== today) {
+      localStorage.setItem('monolith_streak_seen_date', today);
+      openStreakOverlay(2400);
     }
-    const cap = document.createElementNS(ns, 'rect');
-    cap.setAttribute('x', '0');
-    cap.setAttribute('y', '6');
-    cap.setAttribute('width', '68');
-    cap.setAttribute('height', '7');
-    cap.setAttribute('fill', '#3B82F6');
-    cap.classList.add('m-cap');
-    svg.appendChild(cap);
   }
-
-  setTimeout(() => {
-    const splash = document.getElementById('monolithSplash');
-    if (splash) splash.classList.add('hide');
-    if (localStorage.getItem('monolith_onboarded_v1') !== '1') {
-      document.getElementById('onboardingOverlay').classList.add('open');
-    } else {
-      const today = todayStr();
-      if (localStorage.getItem('monolith_streak_seen_date') !== today) {
-        localStorage.setItem('monolith_streak_seen_date', today);
-        openStreakOverlay(2400);
-      }
-    }
-  }, 1300);
-})();
+}, 1350);
 
 const STORAGE_KEY = 'lifeos_v1_state';
 const ACTIVE_TAB_KEY = 'lifeos_active_tab';
@@ -1149,13 +1150,6 @@ const DEFAULT_IDEA_CATEGORIES = [
 const CAT_COLORS = ['#3B82F6', '#F59E0B', '#8B5CF6', '#10B981', '#EF4444', '#EC4899'];
 const RANKS = ['Новичок', 'Практик', 'Стратег', 'Мастер потока', 'Архитектор', 'Легенда'];
 
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const round2 = n => Math.round(n * 100) / 100;
-const todayStr = () => new Date().toISOString().slice(0, 10);
-
 function haptic(ms = 10) {
   try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
 }
@@ -1168,40 +1162,40 @@ function parseNum(v) {
 }
 
 function openModal(id) {
-  const el = $('#' + id);
-  if (el) { haptic(8); el.classList.add('open'); }
+  const m = el('#' + id);
+  if (m) { haptic(8); m.classList.add('open'); }
 }
 
 function closeModal(id) {
-  const el = $('#' + id);
-  if (el) el.classList.remove('open');
+  const m = el('#' + id);
+  if (m) m.classList.remove('open');
 }
 
-$$('.modal-wrap').forEach(m => {
+els('.modal-wrap').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
   m.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => m.classList.remove('open')));
 });
 
 /* Onboarding handlers */
-$('#obNotifBtn').addEventListener('click', () => {
+el('#obNotifBtn').addEventListener('click', () => {
   if (window.AndroidNative) window.AndroidNative.requestPermissions();
   showToast('Запрос отправлен');
 });
-$('#obUsageBtn').addEventListener('click', () => {
+el('#obUsageBtn').addEventListener('click', () => {
   if (window.AndroidNative) {
     window.AndroidNative.openUsageStatsSettings();
     setTimeout(() => { if (window.AndroidNative.openOverlaySettings) window.AndroidNative.openOverlaySettings(); }, 600);
   }
 });
-$('#obFinishBtn').addEventListener('click', () => {
-  const sec = $('#obSecureChk').checked;
+el('#obFinishBtn').addEventListener('click', () => {
+  const sec = el('#obSecureChk').checked;
   localStorage.setItem('monolith_secure_screen', sec ? '1' : '0');
   localStorage.setItem('monolith_onboarded_v1', '1');
   if (window.AndroidNative) {
     window.AndroidNative.setSecureScreen(sec);
     window.AndroidNative.requestPermissions();
   }
-  $('#onboardingOverlay').classList.remove('open');
+  el('#onboardingOverlay').classList.remove('open');
   localStorage.setItem('monolith_streak_seen_date', todayStr());
   openStreakOverlay(2400);
 });
@@ -1504,8 +1498,8 @@ function syncWhiteNoisePlayback() {
 }
 
 function updateWhiteNoiseUI() {
-  const btn = $('#toggleWhiteNoiseBtn');
-  const lbl = $('#noiseLabel');
+  const btn = el('#toggleWhiteNoiseBtn');
+  const lbl = el('#noiseLabel');
   if (!btn || !lbl) return;
   if (S.whiteNoise) {
     btn.className = 'btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue/20 border border-blue/40 text-xs font-bold text-white';
@@ -1516,7 +1510,7 @@ function updateWhiteNoiseUI() {
   }
 }
 
-$('#toggleWhiteNoiseBtn').addEventListener('click', () => {
+el('#toggleWhiteNoiseBtn').addEventListener('click', () => {
   haptic(8);
   S.whiteNoise = !S.whiteNoise;
   saveState();
@@ -1597,7 +1591,7 @@ function startTimerInterval() {
 }
 
 function updateShadeBadge(running, paused = false) {
-  const badge = $('#shadeStatusBadge');
+  const badge = el('#shadeStatusBadge');
   if (!badge) return;
   if (running) {
     badge.textContent = 'В шторке: активно';
@@ -1680,37 +1674,37 @@ function completeFocusSession(minsEarned) {
 function updateTimerUI() {
   const m = String(Math.floor(Timer.remainingSec / 60)).padStart(2, '0');
   const s = String(Timer.remainingSec % 60).padStart(2, '0');
-  $('#timerDisplay').textContent = `${m}:${s}`;
-  $('#timerPlayIcon').classList.toggle('hidden', Timer.running);
-  $('#timerPauseIcon').classList.toggle('hidden', !Timer.running);
+  el('#timerDisplay').textContent = `${m}:${s}`;
+  el('#timerPlayIcon').classList.toggle('hidden', Timer.running);
+  el('#timerPauseIcon').classList.toggle('hidden', !Timer.running);
   document.body.classList.toggle('in-flow', !!Timer.running);
 
-  const flowDot = $('#flowStatusDot');
-  const flowLabel = $('#flowStatusLabel');
+  const flowDot = el('#flowStatusDot');
+  const flowLabel = el('#flowStatusLabel');
   if (flowDot) flowDot.classList.toggle('pulse-live', !!Timer.running);
   if (flowLabel) flowLabel.textContent = Timer.running ? 'В потоке · Активно' : 'Поток · Сегодня';
 
   const totalSec = Math.max(1, Math.round(Timer.startedDurationMin * 60));
   const pct = Math.max(0, Math.min(100, (Timer.remainingSec / totalSec) * 100));
-  const progBar = $('#timerLinearProgress');
+  const progBar = el('#timerLinearProgress');
   if (progBar) progBar.style.width = `${pct}%`;
 
   const fullSec = Math.round(Timer.durationMin * 60);
   const elapsedSec = totalSec - Timer.remainingSec;
   const isDirty = Timer.running || Timer.remainingSec !== fullSec;
-  $('#timerResetBtn').classList.toggle('hidden', !isDirty);
-  $('#timerFinishEarlyBtn').classList.toggle('hidden', !(elapsedSec >= 60 && Timer.remainingSec > 0));
+  el('#timerResetBtn').classList.toggle('hidden', !isDirty);
+  el('#timerFinishEarlyBtn').classList.toggle('hidden', !(elapsedSec >= 60 && Timer.remainingSec > 0));
 
-  $$('.dur-btn').forEach(b => {
+  els('.dur-btn').forEach(b => {
     const active = Math.abs(Number(b.dataset.dur) - Timer.durationMin) < 0.01;
     const isTest = Number(b.dataset.dur) < 1;
     b.className = `dur-btn ${isTest ? 'px-1.5 text-[10px]' : 'px-2 text-[11px]'} py-0.5 rounded-lg font-bold ${active ? 'bg-white/15 text-white' : 'text-white/50'}`;
   });
 
   const sk = currentSkillObj();
-  $('#focusSkillLabel').textContent = sk.subtitle ? `${sk.name} • ${sk.subtitle}` : sk.name;
-  $('#focusSkillDot').style.background = sk.color;
-  $('#timerDot').style.background = sk.color;
+  el('#focusSkillLabel').textContent = sk.subtitle ? `${sk.name} • ${sk.subtitle}` : sk.name;
+  el('#focusSkillDot').style.background = sk.color;
+  el('#timerDot').style.background = sk.color;
 }
 
 window.onNativeTimerTick = function(sec, tot, running, finished) {
@@ -1776,7 +1770,7 @@ let ideaFilter = localStorage.getItem('lifeos_idea_filter') || 'Все';
 let showAllTx = false;
 
 function switchTab(id, scrollTop = true) {
-  if (!$('#' + id)) id = 'viewFocus';
+  if (!el('#' + id)) id = 'viewFocus';
   if (activeTab === 'viewCapital' && id !== 'viewCapital') {
     capitalUnlocked = false;
   }
@@ -1784,21 +1778,21 @@ function switchTab(id, scrollTop = true) {
   activeTab = id;
   try { localStorage.setItem(ACTIVE_TAB_KEY, id); } catch (e) {}
   document.body.setAttribute('data-tab', id);
-  $$('.tab-view').forEach(el => el.classList.toggle('hidden', el.id !== id));
-  $$('.nav-btn').forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.target === id)));
+  els('.tab-view').forEach(v => v.classList.toggle('hidden', v.id !== id));
+  els('.nav-btn').forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.target === id)));
   if (id === 'viewCapital') checkCapitalPinGate();
   if (scrollTop) window.scrollTo(0, 0);
 }
 
 function checkCapitalPinGate() {
   const needsPin = !!S.capitalPin && !capitalUnlocked;
-  $('#capitalPinGate').classList.toggle('hidden', !needsPin);
-  $('#capitalMainContent').classList.toggle('hidden', needsPin);
-  if (needsPin) $('#pinGateInput').value = '';
+  el('#capitalPinGate').classList.toggle('hidden', !needsPin);
+  el('#capitalMainContent').classList.toggle('hidden', needsPin);
+  if (needsPin) el('#pinGateInput').value = '';
 }
 
-$('#pinGateUnlockBtn').addEventListener('click', () => {
-  if ($('#pinGateInput').value === S.capitalPin) {
+el('#pinGateUnlockBtn').addEventListener('click', () => {
+  if (el('#pinGateInput').value === S.capitalPin) {
     capitalUnlocked = true;
     checkCapitalPinGate();
   } else {
@@ -1809,9 +1803,9 @@ $('#pinGateUnlockBtn').addEventListener('click', () => {
 
 function updateClock() {
   const now = new Date();
-  $('#focusClock').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  el('#focusClock').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' });
-  $('#focusDate').textContent = dateStr[0].toUpperCase() + dateStr.slice(1);
+  el('#focusDate').textContent = dateStr[0].toUpperCase() + dateStr.slice(1);
 }
 
 function renderFocus() {
@@ -1820,14 +1814,14 @@ function renderFocus() {
   updateWhiteNoiseUI();
   const stats = calculateXPStats();
   const st = getFlameStage(stats.streak);
-  $('#focusTodayMinutes').textContent = `· ${stats.todayFocusMin} мин`;
-  $('#streakHeaderFlame').innerHTML = buildFlameSVG(stats.streak, 14);
-  $('#streakBadgeText').textContent = `${stats.streak} дн. серия`;
-  $('#streakBadgeText').className = `text-[11px] font-extrabold tabnum ${st.textCls}`;
+  el('#focusTodayMinutes').textContent = `· ${stats.todayFocusMin} мин`;
+  el('#streakHeaderFlame').innerHTML = buildFlameSVG(stats.streak, 14);
+  el('#streakBadgeText').textContent = `${stats.streak} дн. серия`;
+  el('#streakBadgeText').className = `text-[11px] font-extrabold tabnum ${st.textCls}`;
 
   const doneCount = S.tasks.filter(t => t.done).length;
-  $('#tasksCounter').textContent = `${doneCount} / ${S.tasks.length}`;
-  const tasksBox = $('#tasksList');
+  el('#tasksCounter').textContent = `${doneCount} / ${S.tasks.length}`;
+  const tasksBox = el('#tasksList');
   if (!S.tasks.length) {
     tasksBox.innerHTML = `<div class="card-glass py-5 text-center text-xs font-medium text-white/45">Задач нет. Нажми «+» или введи внизу.</div>`;
   } else {
@@ -1851,16 +1845,16 @@ function renderFocus() {
     }).join('');
   }
 
-  $('#lvlBadgeNum').textContent = stats.level;
-  $('#lvlTitle').textContent = `LVL ${stats.level}`;
-  $('#rankTitle').textContent = `· ${stats.rank}`;
-  $('#xpProgressText').textContent = `${stats.currentLvlXP} / 500 XP`;
-  $('#xpTodayGain').textContent = `+${stats.todayXP} XP`;
-  $('#xpBar').style.width = `${Math.max(6, Math.round((stats.currentLvlXP / 500) * 100))}%`;
+  el('#lvlBadgeNum').textContent = stats.level;
+  el('#lvlTitle').textContent = `LVL ${stats.level}`;
+  el('#rankTitle').textContent = `· ${stats.rank}`;
+  el('#xpProgressText').textContent = `${stats.currentLvlXP} / 500 XP`;
+  el('#xpTodayGain').textContent = `+${stats.todayXP} XP`;
+  el('#xpBar').style.width = `${Math.max(6, Math.round((stats.currentLvlXP / 500) * 100))}%`;
 }
 
 function renderSparkline() {
-  const box = $('#sparklineBox');
+  const box = el('#sparklineBox');
   const pts = S.capitalHistory.slice(-14).map(x => x.totalUAH);
   if (pts.length < 2) {
     const cur = getTotalCapitalUAH();
@@ -1897,34 +1891,34 @@ function renderCapital() {
   const totalUAH = getTotalCapitalUAH();
   const uahCombined = round2((b.cash || 0) + (b.card || 0));
 
-  $('#totalCapitalDisplay').textContent = fmtMoney(totalUAH, '₴', false);
-  $('#ratesBadge').textContent = `€ ${S.rates.EUR} · $ ${S.rates.USD}`;
-  $('#ratesUpdatedTime').textContent = `· ${S.rates.source || 'НБУ'}`;
+  el('#totalCapitalDisplay').textContent = fmtMoney(totalUAH, '₴', false);
+  el('#ratesBadge').textContent = `€ ${S.rates.EUR} · $ ${S.rates.USD}`;
+  el('#ratesUpdatedTime').textContent = `· ${S.rates.source || 'НБУ'}`;
 
   const weekAgo = Date.now() - 7 * 86400 * 1000;
   let net7d = 0;
   for (const t of S.tx) if (t.ts >= weekAgo) net7d += (t.type === 'income' ? 1 : -1) * walletToUAH(t.wallet, t.amount);
   const pctWeek = ((net7d / Math.max(1, totalUAH - net7d)) * 100).toFixed(1);
-  const trendEl = $('#capitalTrendBadge');
+  const trendEl = el('#capitalTrendBadge');
   trendEl.textContent = `${net7d >= 0 ? '↑ +' : '↓ '}${pctWeek}% за неделю`;
   trendEl.className = `privacy-blur text-xs font-bold tabnum ${net7d >= 0 ? 'text-emerald' : 'text-red'}`;
 
   renderSparkline();
 
-  $('#tileUahVal').textContent = fmtMoney(uahCombined, '', false);
-  $('#tileEurVal').textContent = fmtMoney(b.eur, '', false);
-  $('#tileUsdVal').textContent = fmtMoney(b.usd, '', false);
-  $('#modalCashVal').textContent = fmtMoney(b.cash, '₴', false);
-  $('#modalCardVal').textContent = fmtMoney(b.card, '₴', true);
+  el('#tileUahVal').textContent = fmtMoney(uahCombined, '', false);
+  el('#tileEurVal').textContent = fmtMoney(b.eur, '', false);
+  el('#tileUsdVal').textContent = fmtMoney(b.usd, '', false);
+  el('#modalCashVal').textContent = fmtMoney(b.cash, '₴', false);
+  el('#modalCardVal').textContent = fmtMoney(b.card, '₴', true);
 
   const target = S.goal.target || 100000;
   const pct = Math.min(100, Math.max(0, (totalUAH / target) * 100));
-  $('#goalNameDisplay').textContent = `Цель: ${S.goal.name || fmtMoney(target, '₴')}`;
-  $('#goalNumbersDisplay').textContent = `${fmtMoney(Math.max(0, totalUAH), '', false)} / ${fmtMoney(target, '₴', false)}`;
-  $('#goalPctDisplay').textContent = `${pct.toFixed(1)}%`;
-  $('#goalLinearBar').style.width = `${pct}%`;
+  el('#goalNameDisplay').textContent = `Цель: ${S.goal.name || fmtMoney(target, '₴')}`;
+  el('#goalNumbersDisplay').textContent = `${fmtMoney(Math.max(0, totalUAH), '', false)} / ${fmtMoney(target, '₴', false)}`;
+  el('#goalPctDisplay').textContent = `${pct.toFixed(1)}%`;
+  el('#goalLinearBar').style.width = `${pct}%`;
 
-  const forecastEl = $('#goalForecastText');
+  const forecastEl = el('#goalForecastText');
   if (totalUAH >= target) {
     forecastEl.textContent = '✓ Цель достигнута!';
   } else if (net7d > 0) {
@@ -1934,7 +1928,7 @@ function renderCapital() {
     forecastEl.textContent = 'Изменить ›';
   }
 
-  const txBox = $('#txList');
+  const txBox = el('#txList');
   if (!S.tx.length) {
     txBox.innerHTML = `<div class="card-glass py-5 text-center text-xs font-medium text-white/45">Операций пока нет. Напиши «-150 кофе» внизу.</div>`;
   } else {
@@ -1962,7 +1956,7 @@ function renderCapital() {
 function renderIdeas() {
   if (ideaFilter !== 'Все' && !S.ideaCategories.some(c => c.name === ideaFilter)) ideaFilter = 'Все';
 
-  $('#ideaTagChips').innerHTML = `
+  el('#ideaTagChips').innerHTML = `
     <button type="button" data-itag="Все" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 ${ideaFilter === 'Все' ? 'bg-white text-[#080A0F]' : 'card-glass text-white/75'}">Все</button>
     ${S.ideaCategories.map(cat => `
       <button type="button" data-itag="${esc(cat.name)}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 flex items-center gap-1.5 ${ideaFilter === cat.name ? 'bg-white text-[#080A0F]' : 'card-glass text-white/75'}">
@@ -1974,9 +1968,9 @@ function renderIdeas() {
   `;
 
   const filtered = ideaFilter === 'Все' ? S.ideas : S.ideas.filter(i => i.tag === ideaFilter);
-  $('#ideasCountRight').textContent = `${filtered.length}`;
+  el('#ideasCountRight').textContent = `${filtered.length}`;
 
-  const box = $('#ideasList');
+  const box = el('#ideasList');
   if (!filtered.length) {
     box.innerHTML = `<div class="card-glass py-5 text-center text-xs font-medium text-white/45">Идей в этой категории пока нет.</div>`;
     return;
@@ -2010,21 +2004,21 @@ function renderAll() { renderFocus(); renderCapital(); renderIdeas(); }
    ========================================================================= */
 let toastTimer = null;
 function showToast(msg, undoFn = null) {
-  $('#toastText').textContent = msg;
-  const btn = $('#toastUndoBtn');
-  if (undoFn) { btn.classList.remove('hidden'); btn.onclick = () => { $('#toast').classList.add('hidden'); undoFn(); }; }
+  el('#toastText').textContent = msg;
+  const btn = el('#toastUndoBtn');
+  if (undoFn) { btn.classList.remove('hidden'); btn.onclick = () => { el('#toast').classList.add('hidden'); undoFn(); }; }
   else btn.classList.add('hidden');
-  $('#toast').classList.remove('hidden');
+  el('#toast').classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('#toast').classList.add('hidden'), undoFn ? 4000 : 2500);
+  toastTimer = setTimeout(() => el('#toast').classList.add('hidden'), undoFn ? 4000 : 2500);
 }
 
-$$('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.target)));
-$$('.dur-btn').forEach(btn => btn.addEventListener('click', () => setTimerDuration(Number(btn.dataset.dur))));
-$('#timerToggleBtn').addEventListener('click', toggleTimer);
-$('#timerResetBtn').addEventListener('click', resetTimer);
-$('#timerFinishEarlyBtn').addEventListener('click', finishFocusSessionEarly);
-$('#cycleFocusSkillBtn').addEventListener('click', () => {
+els('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.target)));
+els('.dur-btn').forEach(btn => btn.addEventListener('click', () => setTimerDuration(Number(btn.dataset.dur))));
+el('#timerToggleBtn').addEventListener('click', toggleTimer);
+el('#timerResetBtn').addEventListener('click', resetTimer);
+el('#timerFinishEarlyBtn').addEventListener('click', finishFocusSessionEarly);
+el('#cycleFocusSkillBtn').addEventListener('click', () => {
   Timer.skillIdx = (Timer.skillIdx + 1) % S.skills.length;
   saveTimerState();
   updateTimerUI();
@@ -2034,14 +2028,13 @@ $('#cycleFocusSkillBtn').addEventListener('click', () => {
   }
 });
 
-/* Редактирование тем фокус-сессий */
 let pickedSkillColor = CAT_COLORS[0];
 function openSkillsModal() {
   pickedSkillColor = CAT_COLORS[0];
-  $('#newSkillNameInp').value = '';
-  $('#newSkillSubInp').value = '';
-  $('#skillColorPalette').innerHTML = CAT_COLORS.map((c, i) => `<button type="button" data-sswatch="${c}" class="w-6 h-6 rounded-full border-2 ${i === 0 ? 'border-white' : 'border-transparent'}" style="background:${c}"></button>`).join('');
-  $('#skillsManageList').innerHTML = S.skills.map(sk => `
+  el('#newSkillNameInp').value = '';
+  el('#newSkillSubInp').value = '';
+  el('#skillColorPalette').innerHTML = CAT_COLORS.map((c, i) => `<button type="button" data-sswatch="${c}" class="w-6 h-6 rounded-full border-2 ${i === 0 ? 'border-white' : 'border-transparent'}" style="background:${c}"></button>`).join('');
+  el('#skillsManageList').innerHTML = S.skills.map(sk => `
     <div class="p-3 rounded-xl bg-white/[0.05] flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="w-3 h-3 rounded-full" style="background:${esc(sk.color)}"></span>
@@ -2055,135 +2048,132 @@ function openSkillsModal() {
   `).join('');
   openModal('skillsModal');
 }
-$('#openSkillsModalBtn').addEventListener('click', openSkillsModal);
-$('#skillColorPalette').addEventListener('click', e => {
+el('#openSkillsModalBtn').addEventListener('click', openSkillsModal);
+el('#skillColorPalette').addEventListener('click', e => {
   const sw = e.target.closest('[data-sswatch]'); if (!sw) return;
   pickedSkillColor = sw.dataset.sswatch;
-  $$('#skillColorPalette button').forEach(x => x.classList.toggle('border-white', x === sw));
+  els('#skillColorPalette button').forEach(x => x.classList.toggle('border-white', x === sw));
 });
-$('#createSkillBtn').addEventListener('click', () => {
-  const name = $('#newSkillNameInp').value.trim(); if (!name) return;
-  const subtitle = $('#newSkillSubInp').value.trim();
+el('#createSkillBtn').addEventListener('click', () => {
+  const name = el('#newSkillNameInp').value.trim(); if (!name) return;
+  const subtitle = el('#newSkillSubInp').value.trim();
   S.skills.push({ id: uid(), name, subtitle, color: pickedSkillColor });
   Timer.skillIdx = S.skills.length - 1;
   saveState(); saveTimerState(); renderFocus(); openSkillsModal();
 });
-$('#skillsManageList').addEventListener('click', e => {
+el('#skillsManageList').addEventListener('click', e => {
   const b = e.target.closest('[data-del-skill]'); if (!b) return;
   S.skills = S.skills.filter(s => s.id !== b.dataset.delSkill);
   Timer.skillIdx = 0;
   saveState(); saveTimerState(); renderFocus(); openSkillsModal();
 });
 
-/* Task Modal */
 let editingTaskId = null, newTaskSkill = 'nmt', newTaskXP = 50;
 function openTaskModal(task = null) {
   editingTaskId = task ? task.id : null;
   newTaskSkill = task ? task.skill : (S.skills[0]?.id || 'nmt');
   newTaskXP = task ? task.xp : 50;
-  $('#tmModalTitle').textContent = task ? 'Редактировать задачу' : 'Новая задача';
-  $('#tmTitleInp').value = task ? task.title : '';
-  $('#tmSkillChips').innerHTML = S.skills.map(s => `<button type="button" data-tms="${s.id}" class="px-3 py-1.5 rounded-full text-xs font-bold ${newTaskSkill === s.id ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}">${esc(s.name)}</button>`).join('');
-  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
+  el('#tmModalTitle').textContent = task ? 'Редактировать задачу' : 'Новая задача';
+  el('#tmTitleInp').value = task ? task.title : '';
+  el('#tmSkillChips').innerHTML = S.skills.map(s => `<button type="button" data-tms="${s.id}" class="px-3 py-1.5 rounded-full text-xs font-bold ${newTaskSkill === s.id ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}">${esc(s.name)}</button>`).join('');
+  els('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
   openModal('taskModal');
 }
-$('#openAddTaskModal').addEventListener('click', () => openTaskModal(null));
-$('#tasksList').addEventListener('click', e => {
+el('#openAddTaskModal').addEventListener('click', () => openTaskModal(null));
+el('#tasksList').addEventListener('click', e => {
   const tog = e.target.closest('[data-toggle-task]'); if (tog) { toggleTask(tog.dataset.toggleTask); return; }
   const del = e.target.closest('[data-del-task]'); if (del) { deleteTask(del.dataset.delTask); return; }
   const ed = e.target.closest('[data-edit-task]'); if (ed) { const t = S.tasks.find(x => x.id === ed.dataset.editTask); if (t) openTaskModal(t); }
 });
-$('#tmSkillChips').addEventListener('click', e => {
+el('#tmSkillChips').addEventListener('click', e => {
   const b = e.target.closest('[data-tms]'); if (!b) return;
   newTaskSkill = b.dataset.tms;
-  $$('#tmSkillChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${x.dataset.tms === newTaskSkill ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
+  els('#tmSkillChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${x.dataset.tms === newTaskSkill ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
 });
-$('#tmXpChips').addEventListener('click', e => {
+el('#tmXpChips').addEventListener('click', e => {
   const b = e.target.closest('[data-xp]'); if (!b) return;
   newTaskXP = Number(b.dataset.xp);
-  $$('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
+  els('#tmXpChips button').forEach(x => x.className = `px-3 py-1.5 rounded-full text-xs font-bold ${Number(x.dataset.xp) === newTaskXP ? 'bg-blue text-white' : 'bg-white/10 text-white/70'}`);
 });
-$('#saveTmBtn').addEventListener('click', () => {
-  const v = $('#tmTitleInp').value.trim(); if (!v) return;
+el('#saveTmBtn').addEventListener('click', () => {
+  const v = el('#tmTitleInp').value.trim(); if (!v) return;
   if (editingTaskId) updateTask(editingTaskId, v, newTaskSkill, newTaskXP);
   else addTask(v, newTaskSkill, newTaskXP);
   closeModal('taskModal');
 });
 
-/* Capital Modals */
-$('#toggleHideBalance').addEventListener('click', () => { S.hiddenBalance = !S.hiddenBalance; saveState(); renderCapital(); });
-$('#refreshRatesBtn').addEventListener('click', () => fetchLiveRates(true));
-$('#toggleAllTxBtn').addEventListener('click', () => { showAllTx = !showAllTx; $('#toggleAllTxBtn').textContent = showAllTx ? 'Свернуть' : 'Все →'; renderCapital(); });
-$('#tileUahBtn').addEventListener('click', () => openModal('uahWalletsModal'));
+el('#toggleHideBalance').addEventListener('click', () => { S.hiddenBalance = !S.hiddenBalance; saveState(); renderCapital(); });
+el('#refreshRatesBtn').addEventListener('click', () => fetchLiveRates(true));
+el('#toggleAllTxBtn').addEventListener('click', () => { showAllTx = !showAllTx; el('#toggleAllTxBtn').textContent = showAllTx ? 'Свернуть' : 'Все →'; renderCapital(); });
+el('#tileUahBtn').addEventListener('click', () => openModal('uahWalletsModal'));
 
 let editingWalletId = null;
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-edit-wallet]');
   if (!b) return;
   editingWalletId = b.dataset.editWallet;
-  $('#wmTitle').textContent = `Счёт: ${WALLET_META[editingWalletId].name}`;
-  $('#wmCurUnit').textContent = WALLET_META[editingWalletId].sym;
-  $('#wmAmountInp').value = getBalances()[editingWalletId];
+  el('#wmTitle').textContent = `Счёт: ${WALLET_META[editingWalletId].name}`;
+  el('#wmCurUnit').textContent = WALLET_META[editingWalletId].sym;
+  el('#wmAmountInp').value = getBalances()[editingWalletId];
   closeModal('uahWalletsModal');
   openModal('walletModal');
 });
-$('#saveWmBtn').addEventListener('click', () => {
-  const val = parseNum($('#wmAmountInp').value); if (!Number.isFinite(val)) return;
+el('#saveWmBtn').addEventListener('click', () => {
+  const val = parseNum(el('#wmAmountInp').value); if (!Number.isFinite(val)) return;
   S.initial[editingWalletId] = round2((S.initial[editingWalletId] || 0) + (val - getBalances()[editingWalletId]));
   saveState(); renderCapital(); closeModal('walletModal'); showToast('Баланс обновлён');
 });
 
-$('#editGoalCardBtn').addEventListener('click', () => {
-  $('#gmNameInp').value = S.goal.name || '';
-  $('#gmTargetInp').value = S.goal.target || 100000;
+el('#editGoalCardBtn').addEventListener('click', () => {
+  el('#gmNameInp').value = S.goal.name || '';
+  el('#gmTargetInp').value = S.goal.target || 100000;
   openModal('goalModal');
 });
-$('#saveGmBtn').addEventListener('click', () => {
-  const t = parseNum($('#gmTargetInp').value); if (!(t > 0)) return;
-  S.goal = { name: $('#gmNameInp').value.trim() || fmtMoney(t, '₴'), target: round2(t) };
+el('#saveGmBtn').addEventListener('click', () => {
+  const t = parseNum(el('#gmTargetInp').value); if (!(t > 0)) return;
+  S.goal = { name: el('#gmNameInp').value.trim() || fmtMoney(t, '₴'), target: round2(t) };
   saveState(); renderCapital(); closeModal('goalModal');
 });
 
 const TxForm = { editId: null, type: 'expense', wallet: 'card', category: 'food' };
 function renderTxForm() {
-  $('#txModalTitle').textContent = TxForm.editId ? 'Редактировать операцию' : 'Новая операция';
-  $('#deleteTxBtn').classList.toggle('hidden', !TxForm.editId);
-  $$('.tx-type-btn').forEach(b => {
+  el('#txModalTitle').textContent = TxForm.editId ? 'Редактировать операцию' : 'Новая операция';
+  el('#deleteTxBtn').classList.toggle('hidden', !TxForm.editId);
+  els('.tx-type-btn').forEach(b => {
     const active = b.dataset.txtype === TxForm.type;
     b.className = `tx-type-btn py-2 rounded-lg text-xs font-extrabold ${active ? (TxForm.type === 'expense' ? 'bg-red/20 text-red' : 'bg-emerald/20 text-emerald') : 'text-white/50'}`;
   });
-  $('#modalWalletChips').innerHTML = WALLETS.map(w => `<button type="button" data-mw="${w}" class="py-1.5 rounded-xl text-[11px] font-extrabold ${TxForm.wallet === w ? 'bg-emerald text-[#041F17]' : 'bg-white/10 text-white/75'}">${WALLET_META[w].name}</button>`).join('');
+  el('#modalWalletChips').innerHTML = WALLETS.map(w => `<button type="button" data-mw="${w}" class="py-1.5 rounded-xl text-[11px] font-extrabold ${TxForm.wallet === w ? 'bg-emerald text-[#041F17]' : 'bg-white/10 text-white/75'}">${WALLET_META[w].name}</button>`).join('');
   const cats = TxForm.type === 'income' ? INCOME_CATS : EXPENSE_CATS;
   if (!cats.some(c => c.id === TxForm.category)) TxForm.category = cats[0].id;
-  $('#modalCatChips').innerHTML = cats.map(c => `<button type="button" data-mc="${c.id}" class="px-2.5 py-1 rounded-full text-[11px] font-bold ${TxForm.category === c.id ? 'bg-white text-[#080A0F]' : 'bg-white/10 text-white/75'}">${c.icon} ${c.name}</button>`).join('');
-  $('#txCurUnit').textContent = WALLET_META[TxForm.wallet].sym;
+  el('#modalCatChips').innerHTML = cats.map(c => `<button type="button" data-mc="${c.id}" class="px-2.5 py-1 rounded-full text-[11px] font-bold ${TxForm.category === c.id ? 'bg-white text-[#080A0F]' : 'bg-white/10 text-white/75'}">${c.icon} ${c.name}</button>`).join('');
+  el('#txCurUnit').textContent = WALLET_META[TxForm.wallet].sym;
 }
 function openTxModal(tx = null, defaultType = 'expense') {
-  if (tx) { TxForm.editId = tx.id; TxForm.type = tx.type; TxForm.wallet = tx.wallet; TxForm.category = tx.category; $('#txAmountInp').value = tx.amount; $('#txNoteInp').value = tx.note; }
-  else { TxForm.editId = null; TxForm.type = defaultType; TxForm.wallet = 'card'; TxForm.category = defaultType === 'income' ? 'biz_inc' : 'food'; $('#txAmountInp').value = ''; $('#txNoteInp').value = ''; }
+  if (tx) { TxForm.editId = tx.id; TxForm.type = tx.type; TxForm.wallet = tx.wallet; TxForm.category = tx.category; el('#txAmountInp').value = tx.amount; el('#txNoteInp').value = tx.note; }
+  else { TxForm.editId = null; TxForm.type = defaultType; TxForm.wallet = 'card'; TxForm.category = defaultType === 'income' ? 'biz_inc' : 'food'; el('#txAmountInp').value = ''; el('#txNoteInp').value = ''; }
   renderTxForm(); openModal('txModal');
 }
-$('#openAddTxModal').addEventListener('click', () => openTxModal(null));
-$('#txList').addEventListener('click', e => { const r = e.target.closest('[data-edit-tx]'); if (r) { const tx = S.tx.find(x => x.id === r.dataset.editTx); if (tx) openTxModal(tx); } });
-$$('.tx-type-btn').forEach(b => b.addEventListener('click', () => { TxForm.type = b.dataset.txtype; renderTxForm(); }));
-$('#modalWalletChips').addEventListener('click', e => { const b = e.target.closest('[data-mw]'); if (b) { TxForm.wallet = b.dataset.mw; renderTxForm(); } });
-$('#modalCatChips').addEventListener('click', e => { const b = e.target.closest('[data-mc]'); if (b) { TxForm.category = b.dataset.mc; renderTxForm(); } });
-$('#saveTxBtn').addEventListener('click', () => {
-  const amt = parseNum($('#txAmountInp').value); if (!(amt > 0)) return;
-  const payload = { type: TxForm.type, wallet: TxForm.wallet, category: TxForm.category, amount: amt, note: $('#txNoteInp').value.trim() };
+el('#openAddTxModal').addEventListener('click', () => openTxModal(null));
+el('#txList').addEventListener('click', e => { const r = e.target.closest('[data-edit-tx]'); if (r) { const tx = S.tx.find(x => x.id === r.dataset.editTx); if (tx) openTxModal(tx); } });
+els('.tx-type-btn').forEach(b => b.addEventListener('click', () => { TxForm.type = b.dataset.txtype; renderTxForm(); }));
+el('#modalWalletChips').addEventListener('click', e => { const b = e.target.closest('[data-mw]'); if (b) { TxForm.wallet = b.dataset.mw; renderTxForm(); } });
+el('#modalCatChips').addEventListener('click', e => { const b = e.target.closest('[data-mc]'); if (b) { TxForm.category = b.dataset.mc; renderTxForm(); } });
+el('#saveTxBtn').addEventListener('click', () => {
+  const amt = parseNum(el('#txAmountInp').value); if (!(amt > 0)) return;
+  const payload = { type: TxForm.type, wallet: TxForm.wallet, category: TxForm.category, amount: amt, note: el('#txNoteInp').value.trim() };
   if (TxForm.editId) updateTransaction(TxForm.editId, payload);
   else addTransaction(payload);
   closeModal('txModal');
 });
-$('#deleteTxBtn').addEventListener('click', () => { if (TxForm.editId) { deleteTransaction(TxForm.editId); closeModal('txModal'); } });
+el('#deleteTxBtn').addEventListener('click', () => { if (TxForm.editId) { deleteTransaction(TxForm.editId); closeModal('txModal'); } });
 
-/* Ideas & Categories */
 let pickedCatColor = CAT_COLORS[0];
 function openCategoryModal() {
   pickedCatColor = CAT_COLORS[0];
-  $('#newCatNameInp').value = '';
-  $('#catColorPalette').innerHTML = CAT_COLORS.map((c, i) => `<button type="button" data-swatch="${c}" class="w-6 h-6 rounded-full border-2 ${i === 0 ? 'border-white' : 'border-transparent'}" style="background:${c}"></button>`).join('');
-  $('#catManageList').innerHTML = S.ideaCategories.map(cat => `
+  el('#newCatNameInp').value = '';
+  el('#catColorPalette').innerHTML = CAT_COLORS.map((c, i) => `<button type="button" data-swatch="${c}" class="w-6 h-6 rounded-full border-2 ${i === 0 ? 'border-white' : 'border-transparent'}" style="background:${c}"></button>`).join('');
+  el('#catManageList').innerHTML = S.ideaCategories.map(cat => `
     <div class="p-3 rounded-xl bg-white/[0.05] flex items-center justify-between">
       <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${esc(cat.color)}"></span><span class="text-sm font-bold">${esc(cat.name)}</span></div>
       ${S.ideaCategories.length > 1 ? `<button type="button" data-del-cat="${esc(cat.name)}" class="text-xs font-extrabold text-red">Удалить</button>` : ''}
@@ -2191,63 +2181,62 @@ function openCategoryModal() {
   `).join('');
   openModal('catModal');
 }
-$('#openCatModalBtn').addEventListener('click', openCategoryModal);
-$('#catColorPalette').addEventListener('click', e => {
+el('#openCatModalBtn').addEventListener('click', openCategoryModal);
+el('#catColorPalette').addEventListener('click', e => {
   const sw = e.target.closest('[data-swatch]'); if (!sw) return;
   pickedCatColor = sw.dataset.swatch;
-  $$('#catColorPalette button').forEach(x => x.classList.toggle('border-white', x === sw));
+  els('#catColorPalette button').forEach(x => x.classList.toggle('border-white', x === sw));
 });
-$('#createCatBtn').addEventListener('click', () => {
-  const name = $('#newCatNameInp').value.trim(); if (!name) return;
+el('#createCatBtn').addEventListener('click', () => {
+  const name = el('#newCatNameInp').value.trim(); if (!name) return;
   if (!S.ideaCategories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
     S.ideaCategories.push({ name, color: pickedCatColor });
     ideaFilter = name; saveState(); renderIdeas(); openCategoryModal();
   }
 });
-$('#catManageList').addEventListener('click', e => {
+el('#catManageList').addEventListener('click', e => {
   const b = e.target.closest('[data-del-cat]'); if (!b) return;
   S.ideaCategories = S.ideaCategories.filter(c => c.name !== b.dataset.delCat);
   saveState(); renderIdeas(); openCategoryModal();
 });
 
 let editingIdeaId = null, editingIdeaTag = 'Проекты';
-$('#ideasList').addEventListener('click', e => {
+el('#ideasList').addEventListener('click', e => {
   const c = e.target.closest('[data-idea-to-task]'); if (c) { convertIdeaToTask(c.dataset.ideaToTask); return; }
   const d = e.target.closest('[data-del-idea]'); if (d) { deleteIdea(d.dataset.delIdea); return; }
   const ed = e.target.closest('[data-edit-idea]');
   if (ed) {
     const idea = S.ideas.find(x => x.id === ed.dataset.editIdea); if (!idea) return;
     editingIdeaId = idea.id; editingIdeaTag = idea.tag;
-    $('#editIdeaTextInp').value = idea.text;
-    $('#editIdeaCatChips').innerHTML = S.ideaCategories.map(cat => `<button type="button" data-eicat="${esc(cat.name)}" class="px-3 py-1 rounded-full text-xs font-bold ${editingIdeaTag === cat.name ? 'bg-violet text-white' : 'bg-white/10 text-white/75'}">${esc(cat.name)}</button>`).join('');
+    el('#editIdeaTextInp').value = idea.text;
+    el('#editIdeaCatChips').innerHTML = S.ideaCategories.map(cat => `<button type="button" data-eicat="${esc(cat.name)}" class="px-3 py-1 rounded-full text-xs font-bold ${editingIdeaTag === cat.name ? 'bg-violet text-white' : 'bg-white/10 text-white/75'}">${esc(cat.name)}</button>`).join('');
     openModal('editIdeaModal');
   }
 });
-$('#editIdeaCatChips').addEventListener('click', e => {
+el('#editIdeaCatChips').addEventListener('click', e => {
   const b = e.target.closest('[data-eicat]'); if (!b) return;
   editingIdeaTag = b.dataset.eicat;
-  $$('#editIdeaCatChips button').forEach(x => x.className = `px-3 py-1 rounded-full text-xs font-bold ${x.dataset.eicat === editingIdeaTag ? 'bg-violet text-white' : 'bg-white/10 text-white/75'}`);
+  els('#editIdeaCatChips button').forEach(x => x.className = `px-3 py-1 rounded-full text-xs font-bold ${x.dataset.eicat === editingIdeaTag ? 'bg-violet text-white' : 'bg-white/10 text-white/75'}`);
 });
-$('#saveEditIdeaBtn').addEventListener('click', () => {
-  const txt = $('#editIdeaTextInp').value.trim(); if (!txt || !editingIdeaId) return;
+el('#saveEditIdeaBtn').addEventListener('click', () => {
+  const txt = el('#editIdeaTextInp').value.trim(); if (!txt || !editingIdeaId) return;
   const idea = S.ideas.find(x => x.id === editingIdeaId);
   if (idea) { idea.text = txt; idea.tag = editingIdeaTag; saveState(); renderIdeas(); }
   closeModal('editIdeaModal');
 });
 
-$('#quickIdeaAddBtn').addEventListener('click', () => {
-  const v = $('#quickIdeaInput').value.trim(); if (!v) return;
+el('#quickIdeaAddBtn').addEventListener('click', () => {
+  const v = el('#quickIdeaInput').value.trim(); if (!v) return;
   addIdea(v, ideaFilter === 'Все' ? detectIdeaTag(v) : ideaFilter);
-  $('#quickIdeaInput').value = ''; showToast('Идея добавлена');
+  el('#quickIdeaInput').value = ''; showToast('Идея добавлена');
 });
-$('#quickIdeaInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#quickIdeaAddBtn').click(); } });
-$('#ideaTagChips').addEventListener('click', e => {
+el('#quickIdeaInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el('#quickIdeaAddBtn').click(); } });
+el('#ideaTagChips').addEventListener('click', e => {
   if (e.target.closest('#addCatChipBtn')) { openCategoryModal(); return; }
   const b = e.target.closest('[data-itag]');
   if (b) { ideaFilter = b.dataset.itag; localStorage.setItem('lifeos_idea_filter', ideaFilter); renderIdeas(); }
 });
 
-/* Analytics & Settings (с защитой PIN-кодом и кастомным сбросом) */
 function openAnalytics() {
   const weekAgo = Date.now() - 7 * 86400 * 1000;
   const recentFocus = S.focusLogs.filter(f => f.ts >= weekAgo);
@@ -2268,11 +2257,11 @@ function openAnalytics() {
     }
   }
 
-  $('#wrFocusHrs').textContent = `${(focusMin / 60).toFixed(1)} ч`;
-  $('#wrTasksDone').textContent = tasksDone;
-  $('#wrNetMoney').textContent = `${net >= 0 ? '+' : '−'}${fmtMoney(Math.abs(net), '₴')}`;
+  el('#wrFocusHrs').textContent = `${(focusMin / 60).toFixed(1)} ч`;
+  el('#wrTasksDone').textContent = tasksDone;
+  el('#wrNetMoney').textContent = `${net >= 0 ? '+' : '−'}${fmtMoney(Math.abs(net), '₴')}`;
 
-  const skillBox = $('#skillBreakdownBox');
+  const skillBox = el('#skillBreakdownBox');
   if (!focusMin) {
     skillBox.innerHTML = `<div class="text-xs text-white/45 py-2">За неделю фокус-сессий не было</div>`;
   } else {
@@ -2294,7 +2283,7 @@ function openAnalytics() {
     }).join('');
   }
 
-  const catBox = $('#catBreakdownBox');
+  const catBox = el('#catBreakdownBox');
   const entries = Object.entries(expByCat).sort((a, b) => b[1] - a[1]);
   if (!entries.length) {
     catBox.innerHTML = `<div class="text-xs text-white/45 py-2">Расходов за 7 дней нет</div>`;
@@ -2318,18 +2307,18 @@ function openAnalytics() {
 
   openModal('analyticsModal');
 }
-$('#openStatsBtn').addEventListener('click', openAnalytics);
-$('#openFinanceStatsBtn').addEventListener('click', openAnalytics);
+el('#openStatsBtn').addEventListener('click', openAnalytics);
+el('#openFinanceStatsBtn').addEventListener('click', openAnalytics);
 
 function renderBlockerChips() {
-  const box = $('#blockerAppChips');
+  const box = el('#blockerAppChips');
   if (!box) return;
   box.innerHTML = DISTRACTING_APPS.map(app => {
     const active = (S.blockedPackages || []).includes(app.pkg);
     return `<button type="button" data-bpkg="${esc(app.pkg)}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${active ? 'bg-blue text-white' : 'bg-white/10 text-white/60'}">${active ? '🚫 ' : ''}${esc(app.label)}</button>`;
   }).join('');
 }
-$('#blockerAppChips').addEventListener('click', e => {
+el('#blockerAppChips').addEventListener('click', e => {
   const b = e.target.closest('[data-bpkg]'); if (!b) return;
   const pkg = b.dataset.bpkg;
   const list = new Set(S.blockedPackages || []);
@@ -2337,32 +2326,32 @@ $('#blockerAppChips').addEventListener('click', e => {
   S.blockedPackages = Array.from(list);
   saveState(); renderBlockerChips();
 });
-$('#grantUsageStatsBtn').addEventListener('click', () => {
+el('#grantUsageStatsBtn').addEventListener('click', () => {
   if (window.AndroidNative && window.AndroidNative.openUsageStatsSettings) window.AndroidNative.openUsageStatsSettings();
 });
-$('#grantOverlayBtn').addEventListener('click', () => {
+el('#grantOverlayBtn').addEventListener('click', () => {
   if (window.AndroidNative && window.AndroidNative.openOverlaySettings) window.AndroidNative.openOverlaySettings();
 });
 
 function openActualSettingsModal() {
-  $('#setEurRate').value = S.rates.EUR;
-  $('#setUsdRate').value = S.rates.USD;
-  $('#setSecureScreenChk').checked = localStorage.getItem('monolith_secure_screen') !== '0';
-  $('#setCapitalPinInp').value = S.capitalPin || '';
+  el('#setEurRate').value = S.rates.EUR;
+  el('#setUsdRate').value = S.rates.USD;
+  el('#setSecureScreenChk').checked = localStorage.getItem('monolith_secure_screen') === '1';
+  el('#setCapitalPinInp').value = S.capitalPin || '';
   renderBlockerChips();
   openModal('settingsModal');
 }
 
-$('#openSettingsBtn').addEventListener('click', () => {
+el('#openSettingsBtn').addEventListener('click', () => {
   if (S.capitalPin && !capitalUnlocked) {
-    $('#settingsPinInput').value = '';
+    el('#settingsPinInput').value = '';
     openModal('settingsPinModal');
   } else {
     openActualSettingsModal();
   }
 });
-$('#settingsPinUnlockBtn').addEventListener('click', () => {
-  if ($('#settingsPinInput').value === S.capitalPin) {
+el('#settingsPinUnlockBtn').addEventListener('click', () => {
+  if (el('#settingsPinInput').value === S.capitalPin) {
     capitalUnlocked = true;
     closeModal('settingsPinModal');
     openActualSettingsModal();
@@ -2372,13 +2361,13 @@ $('#settingsPinUnlockBtn').addEventListener('click', () => {
   }
 });
 
-$('#setSecureScreenChk').addEventListener('change', e => {
+el('#setSecureScreenChk').addEventListener('change', e => {
   const en = e.target.checked;
   localStorage.setItem('monolith_secure_screen', en ? '1' : '0');
   if (window.AndroidNative && window.AndroidNative.setSecureScreen) window.AndroidNative.setSecureScreen(en);
 });
-$('#savePinBtn').addEventListener('click', () => {
-  const p = $('#setCapitalPinInp').value.trim();
+el('#savePinBtn').addEventListener('click', () => {
+  const p = el('#setCapitalPinInp').value.trim();
   if (p && !/^\d{4}$/.test(p)) { showToast('PIN должен быть из 4 цифр'); return; }
   S.capitalPin = p;
   capitalUnlocked = false;
@@ -2386,24 +2375,24 @@ $('#savePinBtn').addEventListener('click', () => {
   if (activeTab === 'viewCapital') checkCapitalPinGate();
   showToast(p ? 'PIN установлен — Капитал и Настройки защищены' : 'PIN отключён');
 });
-$('#testNotifShadeBtn').addEventListener('click', () => {
+el('#testNotifShadeBtn').addEventListener('click', () => {
   if (window.AndroidNative && window.AndroidNative.requestPermissions) {
     window.AndroidNative.requestPermissions();
     showToast('Запрос разрешения отправлен');
   }
 });
-$('#forceFetchRatesBtn').addEventListener('click', () => fetchLiveRates(true));
-$('#setEurRate').addEventListener('input', e => { const n = parseNum(e.target.value); if (n > 0) { S.rates.EUR = n; saveState(); renderCapital(); } });
-$('#setUsdRate').addEventListener('input', e => { const n = parseNum(e.target.value); if (n > 0) { S.rates.USD = n; saveState(); renderCapital(); } });
+el('#forceFetchRatesBtn').addEventListener('click', () => fetchLiveRates(true));
+el('#setEurRate').addEventListener('input', e => { const n = parseNum(e.target.value); if (n > 0) { S.rates.EUR = n; saveState(); renderCapital(); } });
+el('#setUsdRate').addEventListener('input', e => { const n = parseNum(e.target.value); if (n > 0) { S.rates.USD = n; saveState(); renderCapital(); } });
 
-$('#exportJsonBtn').addEventListener('click', () => {
+el('#exportJsonBtn').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
   a.download = `monolith-backup-${todayStr()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
 });
-$('#importJsonBtn').addEventListener('click', () => $('#importJsonFile').click());
-$('#importJsonFile').addEventListener('change', e => {
+el('#importJsonBtn').addEventListener('click', () => el('#importJsonFile').click());
+el('#importJsonFile').addEventListener('change', e => {
   const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
@@ -2417,11 +2406,10 @@ $('#importJsonFile').addEventListener('change', e => {
   r.readAsText(f);
 });
 
-/* Кастомный сброс без дефолтного confirm() */
-$('#resetAllBtn').addEventListener('click', () => {
+el('#resetAllBtn').addEventListener('click', () => {
   openModal('confirmResetModal');
 });
-$('#confirmResetActionBtn').addEventListener('click', () => {
+el('#confirmResetActionBtn').addEventListener('click', () => {
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(TIMER_STATE_KEY);
   S = defaultState();
@@ -2434,12 +2422,12 @@ $('#confirmResetActionBtn').addEventListener('click', () => {
 });
 
 /* Omni-Bar & Native Voice */
-const omniInput = $('#omniInput');
-const omniDrawer = $('#omniDrawer');
+const omniInput = el('#omniInput');
+const omniDrawer = el('#omniDrawer');
 omniInput.addEventListener('focus', () => omniDrawer.classList.remove('hidden'));
 omniInput.addEventListener('blur', () => setTimeout(() => omniDrawer.classList.add('hidden'), 180));
 
-$$('[data-omni-preset]').forEach(btn => {
+els('[data-omni-preset]').forEach(btn => {
   btn.addEventListener('mousedown', e => e.preventDefault());
   btn.addEventListener('click', () => {
     const t = btn.dataset.omniPreset;
@@ -2447,34 +2435,34 @@ $$('[data-omni-preset]').forEach(btn => {
     if (t === 'expense') openTxModal(null, 'expense');
     else if (t === 'income') openTxModal(null, 'income');
     else if (t === 'task') openTaskModal(null);
-    else { switchTab('viewIdeas'); setTimeout(() => $('#quickIdeaInput').focus(), 100); }
+    else { switchTab('viewIdeas'); setTimeout(() => el('#quickIdeaInput').focus(), 100); }
   });
 });
 
-$('#omniSendBtn').addEventListener('click', () => {
+el('#omniSendBtn').addEventListener('click', () => {
   const v = omniInput.value.trim(); if (!v) return;
   omniInput.value = ''; processOmniCommand(v);
 });
-omniInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#omniSendBtn').click(); } });
+omniInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el('#omniSendBtn').click(); } });
 
 window.onNativeVoiceState = function(state, partialText) {
   if (state === 'listening') {
-    $('#omniMicBtn').classList.add('mic-active');
-    $('#ideaInlineMicBtn').classList.add('mic-active');
+    el('#omniMicBtn').classList.add('mic-active');
+    el('#ideaInlineMicBtn').classList.add('mic-active');
     omniInput.placeholder = 'Слушаю... говори';
   } else if (state === 'partial' && partialText) {
     omniInput.value = partialText;
   } else if (state === 'error') {
-    $('#omniMicBtn').classList.remove('mic-active');
-    $('#ideaInlineMicBtn').classList.remove('mic-active');
+    el('#omniMicBtn').classList.remove('mic-active');
+    el('#ideaInlineMicBtn').classList.remove('mic-active');
     omniInput.placeholder = 'Говори или пиши...';
     showToast('Не удалось распознать голос');
   }
 };
 
 window.onNativeVoiceResult = function(finalText) {
-  $('#omniMicBtn').classList.remove('mic-active');
-  $('#ideaInlineMicBtn').classList.remove('mic-active');
+  el('#omniMicBtn').classList.remove('mic-active');
+  el('#ideaInlineMicBtn').classList.remove('mic-active');
   omniInput.placeholder = 'Говори или пиши...';
   const v = String(finalText || '').trim();
   if (v) {
@@ -2496,16 +2484,16 @@ function startVoice() {
   recognition = new SR();
   recognition.lang = 'ru-RU';
   recognition.interimResults = true;
-  recognition.onstart = () => { isListening = true; $('#omniMicBtn').classList.add('mic-active'); omniInput.placeholder = 'Слушаю...'; };
+  recognition.onstart = () => { isListening = true; el('#omniMicBtn').classList.add('mic-active'); omniInput.placeholder = 'Слушаю...'; };
   recognition.onresult = e => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; omniInput.value = t; };
   recognition.onend = () => {
-    isListening = false; $('#omniMicBtn').classList.remove('mic-active'); omniInput.placeholder = 'Говори или пиши...';
+    isListening = false; el('#omniMicBtn').classList.remove('mic-active'); omniInput.placeholder = 'Говори или пиши...';
     const v = omniInput.value.trim(); if (v) { omniInput.value = ''; processOmniCommand(v); }
   };
   try { recognition.start(); } catch (e) {}
 }
-$('#omniMicBtn').addEventListener('click', startVoice);
-$('#ideaInlineMicBtn').addEventListener('click', startVoice);
+el('#omniMicBtn').addEventListener('click', startVoice);
+el('#ideaInlineMicBtn').addEventListener('click', startVoice);
 
 /* Bootstrap */
 loadTimerState();
